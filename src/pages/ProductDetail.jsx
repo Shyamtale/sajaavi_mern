@@ -52,7 +52,7 @@ const ProductDetail = () => {
 
       <div className="container mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24">
         {/* Product Images */}
-        <div className="sticky top-24 self-start">
+        <div className="md:sticky md:top-24 md:self-start">
           <div className="aspect-[3/4] bg-surface-container overflow-hidden rounded-sm border border-border">
             <img 
               src={product.image} 

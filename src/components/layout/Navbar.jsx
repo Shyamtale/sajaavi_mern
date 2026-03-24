@@ -8,13 +8,23 @@ import CartDrawer from '../cart/CartDrawer';
 import { cn } from '../../lib/utils';
 
 const Navbar = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { state, dispatch, cartCount } = useCart();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { products } = useProducts();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    // Close mobile menu when window is resized to desktop
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,7 +36,10 @@ const Navbar = () => {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setIsSearchOpen(false);
+      if (e.key === 'Escape') {
+        setIsSearchOpen(false);
+        setIsMobileMenuOpen(false);
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -43,6 +56,14 @@ const Navbar = () => {
     navigate(`/product/${id}`);
   };
 
+  const menuLinks = [
+    { name: 'Home', path: '/' },
+    { name: 'Necklaces', path: '/category/necklaces' },
+    { name: 'Rings', path: '/category/rings' },
+    { name: 'Earrings', path: '/category/earrings' },
+    { name: 'Bracelets', path: '/category/bracelets' },
+  ];
+
   return (
     <>
       <header
@@ -53,7 +74,10 @@ const Navbar = () => {
       >
         <div className="container mx-auto px-6 lg:px-12 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button className="md:hidden p-2 -ml-2 hover:opacity-70 transition-opacity">
+            <button 
+              className="md:hidden p-2 -ml-2 hover:opacity-70 transition-opacity"
+              onClick={() => setIsMobileMenuOpen(true)}
+            >
               <Menu size={24} strokeWidth={1.5} />
             </button>
             <nav className="hidden md:flex gap-8 md:ml-2">
@@ -72,16 +96,16 @@ const Navbar = () => {
             >
               <Search size={22} strokeWidth={1.5} />
             </button>
-            <Link to={user ? "/account" : "/login"} className="p-2 hover:opacity-70 transition-opacity flex items-center gap-2">
+            <Link to={user ? "/account" : "/login"} className="hidden md:flex p-2 hover:opacity-70 transition-opacity items-center gap-2">
               <User size={22} strokeWidth={1.5} />
               {user ? (
-                <span className="hidden md:block font-headline text-[10px] font-bold uppercase tracking-widest">{user.name}</span>
+                <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">{user.name}</span>
               ) : (
-                <span className="hidden md:block font-headline text-[10px] font-bold uppercase tracking-widest">Sign In</span>
+                <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">Sign In</span>
               )}
             </Link>
             <button 
-              className="relative p-2 hover:opacity-70 transition-opacity"
+              className="hidden md:block relative p-2 hover:opacity-70 transition-opacity"
               onClick={() => dispatch({ type: 'TOGGLE_CART' })}
             >
               <ShoppingBag size={22} strokeWidth={1.5} />
@@ -94,6 +118,90 @@ const Navbar = () => {
           </div>
         </div>
       </header>
+
+      {/* Mobile Menu Drawer */}
+      <div className={cn(
+        "fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm transition-opacity duration-300 md:hidden",
+        isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      )} onClick={() => setIsMobileMenuOpen(false)}>
+        <div 
+          className={cn(
+            "absolute top-0 left-0 bottom-0 w-[280px] bg-white shadow-2xl transition-transform duration-300 ease-out p-8 flex flex-col",
+            isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          )}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex justify-between items-center mb-12">
+            <span className="font-headline font-extrabold text-xl tracking-[0.2em] uppercase">Menu</span>
+            <button onClick={() => setIsMobileMenuOpen(false)} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
+              <X size={24} strokeWidth={1.5} />
+            </button>
+          </div>
+
+          <nav className="flex flex-col gap-6 mb-12">
+            {menuLinks.map((link) => (
+              <Link 
+                key={link.name} 
+                to={link.path} 
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="font-headline text-sm font-bold uppercase tracking-[0.2em] text-gray-500 hover:text-primary transition-colors"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="mt-auto pt-8 border-t border-gray-100 flex flex-col gap-6">
+            <Link 
+              to={user ? "/account" : "/login"} 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-4 group"
+            >
+              <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                <User size={20} strokeWidth={1.5} />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-headline text-[10px] font-bold uppercase tracking-widest text-gray-400">Account</span>
+                <span className="font-headline text-xs font-bold uppercase tracking-[0.1em]">{user ? user.name : 'Sign In'}</span>
+              </div>
+            </Link>
+
+            <button 
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                dispatch({ type: 'TOGGLE_CART' });
+              }}
+              className="flex items-center gap-4 group text-left"
+            >
+              <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors relative">
+                <ShoppingBag size={20} strokeWidth={1.5} />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-white border-2 border-white">
+                    {cartCount}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col">
+                <span className="font-headline text-[10px] font-bold uppercase tracking-widest text-gray-400">Shopping Bag</span>
+                <span className="font-headline text-xs font-bold uppercase tracking-[0.1em]">Items ({cartCount})</span>
+              </div>
+            </button>
+            
+            {user && (
+              <button 
+                onClick={() => {
+                  logout();
+                  setIsMobileMenuOpen(false);
+                  navigate('/');
+                }}
+                className="mt-4 text-[10px] font-headline font-bold uppercase tracking-widest text-red-400 hover:text-red-600 transition-colors text-left"
+              >
+                Logout Account
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
       
       {/* Search Modal */}
       {isSearchOpen && (
