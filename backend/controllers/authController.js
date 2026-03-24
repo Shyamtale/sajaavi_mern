@@ -22,8 +22,12 @@ const registerUser = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
+    // Bootstrap Admin: If this is the very first user in the database, make them an admin
+    const userCount = await User.countDocuments({});
+    const isAdmin = userCount === 0;
+
     // Save strictly the scrambled version to MongoDB
-    const user = await User.create({ name, email, password: hashedPassword });
+    const user = await User.create({ name, email, password: hashedPassword, isAdmin });
 
     if (user) {
       res.status(201).json({
