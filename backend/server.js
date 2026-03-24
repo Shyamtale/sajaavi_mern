@@ -18,9 +18,13 @@ app.use(cors());
 app.use(express.json());
 
 // MongoDB Connection
+console.log('Attempting to connect to MongoDB...');
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/saajaviii')
-  .then(() => console.log('MongoDB connected successfully'))
-  .catch((err) => console.log('MongoDB connection error:', err));
+  .then(() => console.log('✅ MongoDB connected successfully to production cluster'))
+  .catch((err) => {
+    console.error('❌ MongoDB connection error:', err.message);
+    console.error('Stack:', err.stack);
+  });
 
 // Mount Routes
 app.use('/api/products', productRoutes);
