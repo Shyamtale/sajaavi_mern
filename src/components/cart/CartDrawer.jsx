@@ -26,7 +26,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
     try {
       // 1. Tell Backend to Generate a Secure Razorpay Order Intent
-      const orderRes = await fetch('http://localhost:5000/api/payments/create-order', {
+      const orderRes = await fetch(`${import.meta.env.VITE_API_URL}/api/payments/create-order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ totalAmount: cartTotal })

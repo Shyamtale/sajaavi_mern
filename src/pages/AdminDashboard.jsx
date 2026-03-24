@@ -75,7 +75,7 @@ const AdminDashboard = () => {
 
   const handleUpdateOrderStatus = async (id, status) => {
     try {
-      await fetch(`http://localhost:5000/api/orders/${id}/status`, {
+      await fetch(`${import.meta.env.VITE_API_URL}/api/orders/${id}/status`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
@@ -103,7 +103,7 @@ const AdminDashboard = () => {
   const handleDeleteClick = async (id) => {
     if (!window.confirm("Are you confident you want to permanently delete this product from MongoDB?")) return;
     try {
-      await fetch(`http://localhost:5000/api/products/${id}`, { method: 'DELETE' });
+      await fetch(`${import.meta.env.VITE_API_URL}/api/products/${id}`, { method: 'DELETE' });
       await refetch();
     } catch (err) {
       console.error(err);
