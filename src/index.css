@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: 28 27 27; /* #1c1b1b */
+    --color-background: 252 249 248; /* #fcf9f8 */
+    --color-surface: 255 255 255; /* #ffffff */
+    --color-secondary: 201 210 255; /* #c9d2ff */
+    --color-error: 186 26 26; /* #ba1a1a */
+    --color-border: 240 240 240; /* #f0f0f0 */
+  }
+
+  body {
+    @apply bg-background text-primary font-body overflow-x-hidden antialiased selection:bg-primary selection:text-white;
+  }
+}
+
+@layer utilities {
+  .tracking-widest-plus {
+    letter-spacing: 0.15em;
+  }
+}

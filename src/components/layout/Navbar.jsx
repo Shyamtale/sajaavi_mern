@@ -1,0 +1,160 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Menu, ShoppingBag, X, Search, User } from 'lucide-react';
+import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
+import { useProducts } from '../../context/ProductContext';
+import CartDrawer from '../cart/CartDrawer';
+import { cn } from '../../lib/utils';
+
+const Navbar = () => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { state, dispatch, cartCount } = useCart();
+  const { user } = useAuth();
+  const { products } = useProducts();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsSearchOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Filter products based on search query
+  const searchResults = searchQuery.length > 1 
+    ? products.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.category.toLowerCase().includes(searchQuery.toLowerCase()))
+    : [];
+
+  const handleSearchResultClick = (id) => {
+    setIsSearchOpen(false);
+    setSearchQuery('');
+    navigate(`/product/${id}`);
+  };
+
+  return (
+    <>
+      <header
+        className={cn(
+          'fixed top-0 left-0 right-0 z-50 transition-all duration-300 w-full',
+          isScrolled ? 'bg-white/80 backdrop-blur-md border-b border-border py-4' : 'bg-transparent py-6'
+        )}
+      >
+        <div className="container mx-auto px-6 lg:px-12 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button className="md:hidden p-2 -ml-2 hover:opacity-70 transition-opacity">
+              <Menu size={24} strokeWidth={1.5} />
+            </button>
+            <nav className="hidden md:flex gap-8 md:ml-2">
+              <Link to="/" className="text-xl font-headline font-extrabold tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">Saajaviii</Link>
+            </nav>
+          </div>
+
+          <Link to="/" className="md:hidden absolute left-1/2 -translate-x-1/2">
+            <h1 className="font-headline font-extrabold text-xl tracking-[0.2em] uppercase">Saajaviii</h1>
+          </Link>
+
+          <div className="flex items-center gap-4 md:gap-6">
+            <button 
+              className="p-2 hover:opacity-70 transition-opacity"
+              onClick={() => setIsSearchOpen(true)}
+            >
+              <Search size={22} strokeWidth={1.5} />
+            </button>
+            <Link to={user ? "/account" : "/login"} className="p-2 hover:opacity-70 transition-opacity flex items-center gap-2">
+              <User size={22} strokeWidth={1.5} />
+              {user ? (
+                <span className="hidden md:block font-headline text-[10px] font-bold uppercase tracking-widest">{user.name}</span>
+              ) : (
+                <span className="hidden md:block font-headline text-[10px] font-bold uppercase tracking-widest">Sign In</span>
+              )}
+            </Link>
+            <button 
+              className="relative p-2 hover:opacity-70 transition-opacity"
+              onClick={() => dispatch({ type: 'TOGGLE_CART' })}
+            >
+              <ShoppingBag size={22} strokeWidth={1.5} />
+              {cartCount > 0 && (
+                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+      
+      {/* Search Modal */}
+      {isSearchOpen && (
+        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-24 px-4 bg-black/40 backdrop-blur-sm animate-fade-in">
+          {/* Backdrop click to close */}
+          <div className="absolute inset-0" onClick={() => setIsSearchOpen(false)}></div>
+          
+          <div className="relative w-full max-w-2xl bg-white shadow-2xl rounded-sm overflow-hidden animate-slide-up" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center border-b border-gray-100 px-6 py-4 bg-white sticky top-0 z-10">
+              <Search className="text-gray-400" size={20} strokeWidth={1.5} />
+              <input 
+                type="text" 
+                autoFocus
+                placeholder="Search for elegant jewelry..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1 bg-transparent border-none outline-none px-4 py-2 text-sm font-body text-primary placeholder:text-gray-400"
+              />
+              <button onClick={() => setIsSearchOpen(false)} className="p-1 hover:bg-gray-100 text-gray-400 hover:text-primary rounded-full transition-colors hidden sm:block">
+                <span className="text-[10px] font-headline font-bold uppercase tracking-widest px-2">ESC</span>
+              </button>
+              <button onClick={() => setIsSearchOpen(false)} className="p-1 hover:bg-gray-100 text-gray-400 hover:text-primary rounded-full transition-colors sm:hidden">
+                 <X size={18} />
+              </button>
+            </div>
+
+            <div className="max-h-[60vh] overflow-y-auto">
+              {searchQuery.length > 1 && searchResults.length === 0 && (
+                <p className="text-gray-400 text-center py-12 font-headline uppercase tracking-widest text-[11px]">No results found for "{searchQuery}"</p>
+              )}
+
+              {searchResults.length > 0 && (
+                <div className="p-2 pb-4">
+                  <div className="px-4 py-3">
+                    <span className="font-headline text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">Products</span>
+                  </div>
+                  {searchResults.map(product => (
+                    <div 
+                      key={product.id} 
+                      onClick={() => handleSearchResultClick(product.id)}
+                      className="flex items-center gap-4 group cursor-pointer p-3 mx-2 hover:bg-gray-50 rounded-sm transition-colors border border-transparent hover:border-border/30"
+                    >
+                      <img src={product.image} alt={product.name} className="w-12 h-16 object-cover rounded-sm border border-gray-100" />
+                      <div className="flex flex-col flex-1">
+                        <span className="font-headline text-[9px] uppercase tracking-[0.15em] text-gray-400 mb-0.5">{product.category}</span>
+                        <h3 className="font-headline font-bold text-xs uppercase tracking-widest group-hover:text-primary transition-colors truncate">{product.name}</h3>
+                      </div>
+                      <p className="text-xs text-gray-500 font-medium">₹{product.price.toLocaleString('en-IN')}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cart Drawer */}
+      <CartDrawer isOpen={state.isOpen} onClose={() => dispatch({ type: 'TOGGLE_CART' })} />
+    </>
+  );
+};
+
+export default Navbar;
