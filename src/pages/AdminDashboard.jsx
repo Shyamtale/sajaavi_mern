@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Package, Users, DollarSign, Activity, Settings, Plus, LayoutDashboard, ShoppingBag, CheckCircle, AlertCircle, Edit, Trash2, UploadCloud, X, Crop, Search } from 'lucide-react';
 import Button from '../components/ui/Button';
 import { useProducts } from '../context/ProductContext';
+import { useAuth } from '../context/AuthContext';
 import Cropper from 'react-easy-crop';
 import getCroppedImg from '../utils/cropImage';
 
@@ -11,6 +12,7 @@ const AdminDashboard = () => {
   const [editId, setEditId] = useState(null);
   
   const { products, refetch, loading } = useProducts();
+  const { user } = useAuth();
   const sidebarNav = ['Overview', 'Products', 'Orders', 'Customers', 'Settings'];
 
   const [formData, setFormData] = useState({
@@ -37,7 +39,9 @@ const AdminDashboard = () => {
   const fetchOrders = async () => {
     try {
       setOrdersLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders`, {
+        headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` }
+      });
       if (response.ok) {
         const data = await response.json();
         setOrders(data);
@@ -77,7 +81,10 @@ const AdminDashboard = () => {
     try {
       await fetch(`${import.meta.env.VITE_API_URL}/api/orders/${id}/status`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}`
+        },
         body: JSON.stringify({ status })
       });
       fetchOrders(); 
@@ -103,7 +110,10 @@ const AdminDashboard = () => {
   const handleDeleteClick = async (id) => {
     if (!window.confirm("Are you confident you want to permanently delete this product from MongoDB?")) return;
     try {
-      await fetch(`${import.meta.env.VITE_API_URL}/api/products/${id}`, { method: 'DELETE' });
+      await fetch(`${import.meta.env.VITE_API_URL}/api/products/${id}`, { 
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` }
+      });
       await refetch();
     } catch (err) {
       console.error(err);
@@ -142,6 +152,7 @@ const AdminDashboard = () => {
 
       const res = await fetch(`${import.meta.env.VITE_API_URL}/api/upload`, {
         method: 'POST',
+        headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` },
         body: imgData,
       });
       
@@ -178,7 +189,10 @@ const AdminDashboard = () => {
 
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}`
+        },
         body: JSON.stringify(payload)
       });
 
