@@ -464,7 +464,7 @@ const AdminDashboard = () => {
                              {order.products.map((item, idx) => (
                                <div key={idx} className="flex items-center gap-3">
                                  <div className="w-10 h-10 rounded-sm border border-gray-100 bg-gray-50 flex-shrink-0 overflow-hidden">
-                                   {item.productId?.image && <img src={item.productId.image.startsWith('http') ? item.productId.image : (item.productId.image.startsWith('/images') ? item.productId.image : `http://localhost:5000${item.productId.image}`)} alt="product" className="w-full h-full object-cover" />}
+                                   {item.productId?.image && <img src={item.productId.image.startsWith('http') ? item.productId.image : (item.productId.image.startsWith('/images') ? item.productId.image : `${import.meta.env.VITE_API_URL}${item.productId.image}`)} alt="product" className="w-full h-full object-cover" />}
                                  </div>
                                  <div className="flex flex-col">
                                    <span className="text-[10px] font-bold font-headline uppercase truncate max-w-[150px]">{item.productId?.name || 'Deleted Product'}</span>
