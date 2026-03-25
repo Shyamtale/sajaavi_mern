@@ -173,7 +173,7 @@ const AdminDashboard = () => {
         isNewProduct: formData.isNewProduct
       };
 
-      const url = editId ? `http://localhost:5000/api/products/${editId}` : 'http://localhost:5000/api/products';
+      const url = editId ? `${import.meta.env.VITE_API_URL}/api/products/${editId}` : `${import.meta.env.VITE_API_URL}/api/products`;
       const method = editId ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
