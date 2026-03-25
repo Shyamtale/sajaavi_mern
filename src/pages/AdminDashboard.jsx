@@ -10,7 +10,7 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('Products'); // Switched default to Products to see immediately
   const [isAddingProduct, setIsAddingProduct] = useState(false);
   const [editId, setEditId] = useState(null);
-  
+
   const { products, refetch, loading } = useProducts();
   const { user } = useAuth();
   const sidebarNav = ['Overview', 'Products', 'Orders', 'Customers', 'Settings'];
@@ -27,13 +27,13 @@ const AdminDashboard = () => {
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [isCropping, setIsCropping] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
-  
+
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
-  
+
   const [customers, setCustomers] = useState([]);
   const [customersLoading, setCustomersLoading] = useState(false);
-  
+
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchOrders = async () => {
@@ -46,7 +46,7 @@ const AdminDashboard = () => {
         const data = await response.json();
         setOrders(data);
       }
-    } catch(err) {
+    } catch (err) {
       console.error(err);
     } finally {
       setOrdersLoading(false);
@@ -61,7 +61,7 @@ const AdminDashboard = () => {
         const data = await res.json();
         setCustomers(data);
       }
-    } catch(err) {
+    } catch (err) {
       console.error(err);
     } finally {
       setCustomersLoading(false);
@@ -81,14 +81,14 @@ const AdminDashboard = () => {
     try {
       await fetch(`${import.meta.env.VITE_API_URL}/api/orders/${id}/status`, {
         method: 'PUT',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}`
         },
         body: JSON.stringify({ status })
       });
-      fetchOrders(); 
-    } catch(e) {}
+      fetchOrders();
+    } catch (e) { }
   };
 
   const handleEditClick = (product) => {
@@ -110,7 +110,7 @@ const AdminDashboard = () => {
   const handleDeleteClick = async (id) => {
     if (!window.confirm("Are you confident you want to permanently delete this product from MongoDB?")) return;
     try {
-      await fetch(`${import.meta.env.VITE_API_URL}/api/products/${id}`, { 
+      await fetch(`${import.meta.env.VITE_API_URL}/api/products/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` }
       });
@@ -145,7 +145,7 @@ const AdminDashboard = () => {
     try {
       setUploadingImage(true);
       const croppedImageBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
-      
+
       const file = new File([croppedImageBlob], 'cropped-product.jpg', { type: 'image/jpeg' });
       const imgData = new FormData();
       imgData.append('image', file);
@@ -155,10 +155,10 @@ const AdminDashboard = () => {
         headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` },
         body: imgData,
       });
-      
+
       if (!res.ok) throw new Error('Failed to upload image');
       const data = await res.json();
-      
+
       setFormData(prev => ({ ...prev, image: data.imageUrl }));
       setIsCropping(false);
       setImageSrc(null);
@@ -173,7 +173,7 @@ const AdminDashboard = () => {
   const handleCreateOrUpdateProduct = async (e) => {
     e.preventDefault();
     setSubmitStatus({ status: 'loading', message: editId ? 'Updating MongoDB...' : 'Publishing to MongoDB...' });
-    
+
     try {
       const payload = {
         ...formData,
@@ -187,9 +187,12 @@ const AdminDashboard = () => {
       const url = editId ? `${import.meta.env.VITE_API_URL}/api/products/${editId}` : `${import.meta.env.VITE_API_URL}/api/products`;
       const method = editId ? 'PUT' : 'POST';
 
+      console.log(`DEBUG: Sending ${method} request to URL: ${url}`);
+      console.log('DEBUG: Payload:', payload);
+
       const res = await fetch(url, {
         method,
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}`
         },
@@ -197,21 +200,23 @@ const AdminDashboard = () => {
       });
 
       if (!res.ok) throw new Error(`Failed to ${editId ? 'update' : 'create'} product in Database`);
-      
+
       setSubmitStatus({ status: 'success', message: `Product successfully ${editId ? 'updated' : 'added'}!` });
       setFormData({ name: '', price: '', description: '', category: 'Necklaces', image: '/images/image1.png', sizes: '', rank: 999, stockCount: 5, isNewProduct: false });
       setEditId(null);
       await refetch();
-      
+
       setTimeout(() => {
         setIsAddingProduct(false);
         setSubmitStatus({ status: 'idle', message: '' });
       }, 1500);
-      
     } catch (err) {
+      console.error('DEBUG: Save Failed!', err);
       setSubmitStatus({ status: 'error', message: err.message });
     }
   };
+
+
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row pt-[72px]">
@@ -229,11 +234,10 @@ const AdminDashboard = () => {
             <button
               key={item}
               onClick={() => { setActiveTab(item); setIsAddingProduct(false); setEditId(null); setFormData({ name: '', price: '', description: '', category: 'Necklaces', image: '/images/image1.png', sizes: '', rank: 999, stockCount: 5, isNewProduct: false }); }}
-              className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-sm transition-colors ${
-                activeTab === item && !isAddingProduct
-                  ? 'bg-primary text-white' 
+              className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-sm transition-colors ${activeTab === item && !isAddingProduct
+                  ? 'bg-primary text-white'
                   : 'text-gray-600 hover:bg-gray-100 hover:text-primary'
-              }`}
+                }`}
             >
               {item === 'Overview' && <LayoutDashboard className="mr-3" size={18} />}
               {item === 'Products' && <Package className="mr-3" size={18} />}
@@ -310,15 +314,15 @@ const AdminDashboard = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Jewelry Name</label>
-                      <input required type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="e.g. Diamond Studs" />
+                      <input required type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="e.g. Diamond Studs" />
                     </div>
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Price (INR)</label>
-                      <input required type="number" value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="1499" />
+                      <input required type="number" value={formData.price} onChange={e => setFormData({ ...formData, price: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="1499" />
                     </div>
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Category</label>
-                      <select required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none bg-transparent">
+                      <select required value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none bg-transparent">
                         <option value="Necklaces">Necklaces</option>
                         <option value="Earcuffs">Earcuffs</option>
                         <option value="Earrings">Earrings</option>
@@ -327,15 +331,15 @@ const AdminDashboard = () => {
                     </div>
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Materials (Comma Scp)</label>
-                      <input required type="text" value={formData.sizes} onChange={e => setFormData({...formData, sizes: e.target.value})} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="Gold Plated, Silver" />
+                      <input required type="text" value={formData.sizes} onChange={e => setFormData({ ...formData, sizes: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="Gold Plated, Silver" />
                     </div>
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Rank (Sort Order 1,2,3...)</label>
-                      <input required type="number" value={formData.rank} onChange={e => setFormData({...formData, rank: e.target.value})} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="0" />
+                      <input required type="number" value={formData.rank} onChange={e => setFormData({ ...formData, rank: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="0" />
                     </div>
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Stock Amount</label>
-                      <input required type="number" value={formData.stockCount} onChange={e => setFormData({...formData, stockCount: e.target.value})} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="5" />
+                      <input required type="number" value={formData.stockCount} onChange={e => setFormData({ ...formData, stockCount: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="5" />
                     </div>
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Product Image</label>
@@ -353,13 +357,13 @@ const AdminDashboard = () => {
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Is New Product?</label>
                       <div className="flex items-center gap-3 p-3 border border-gray-200 w-full bg-gray-50 rounded-sm">
-                        <input type="checkbox" checked={formData.isNewProduct} onChange={e => setFormData({...formData, isNewProduct: e.target.checked})} className="w-4 h-4 accent-primary" />
+                        <input type="checkbox" checked={formData.isNewProduct} onChange={e => setFormData({ ...formData, isNewProduct: e.target.checked })} className="w-4 h-4 accent-primary" />
                         <span className="text-xs font-bold uppercase tracking-widest text-gray-600">Mark as New Collection</span>
                       </div>
                     </div>
                     <div className="md:col-span-2">
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Description</label>
-                      <textarea required value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} rows="4" className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="Describe the elegant piece..." />
+                      <textarea required value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} rows="4" className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="Describe the elegant piece..." />
                     </div>
                   </div>
                   <Button type="submit" className="w-full py-4 mt-6" disabled={submitStatus.status === 'loading'}>
@@ -372,9 +376,9 @@ const AdminDashboard = () => {
                 <div className="flex justify-between items-center mb-4">
                   <div className="relative w-full max-w-xs">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
-                    <input 
-                      type="text" 
-                      placeholder="Search products..." 
+                    <input
+                      type="text"
+                      placeholder="Search products..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="w-full bg-white border border-border pl-9 pr-4 py-2 text-xs outline-none focus:border-primary transition-colors"
@@ -400,27 +404,27 @@ const AdminDashboard = () => {
                         products
                           .filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.category.toLowerCase().includes(searchTerm.toLowerCase()))
                           .map(product => (
-                          <tr key={product._id || product.id} className="border-b border-border/40 hover:bg-gray-50/50 transition-colors">
-                            <td className="py-4 px-6 text-xs text-gray-500 font-bold">{product.rank || 0}</td>
-                            <td className="py-4 px-6 flex items-center gap-4">
-                              <img src={product.image} className="w-8 h-10 object-cover rounded-sm border border-gray-200" alt={product.name}/>
-                              <span className="text-xs font-bold font-headline uppercase tracking-wide">{product.name}</span>
-                            </td>
-                            <td className="py-4 px-6 text-xs text-gray-500">{product.category}</td>
-                            <td className="py-4 px-6 text-xs font-medium">₹{product.price.toLocaleString('en-IN')}</td>
-                            <td className="py-4 px-6 text-xs text-gray-500">{product.stockCount}</td>
-                            <td className="py-4 px-6 text-right">
-                              <div className="flex items-center justify-end gap-4">
-                                <button onClick={() => handleEditClick(product)} className="text-gray-400 hover:text-blue-600 transition-colors" title="Edit Item">
-                                  <Edit size={16} />
-                                </button>
-                                <button onClick={() => handleDeleteClick(product._id || product.id)} className="text-gray-400 hover:text-red-600 transition-colors" title="Delete Permanently">
-                                  <Trash2 size={16} />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))
+                            <tr key={product._id || product.id} className="border-b border-border/40 hover:bg-gray-50/50 transition-colors">
+                              <td className="py-4 px-6 text-xs text-gray-500 font-bold">{product.rank || 0}</td>
+                              <td className="py-4 px-6 flex items-center gap-4">
+                                <img src={product.image} className="w-8 h-10 object-cover rounded-sm border border-gray-200" alt={product.name} />
+                                <span className="text-xs font-bold font-headline uppercase tracking-wide">{product.name}</span>
+                              </td>
+                              <td className="py-4 px-6 text-xs text-gray-500">{product.category}</td>
+                              <td className="py-4 px-6 text-xs font-medium">₹{product.price.toLocaleString('en-IN')}</td>
+                              <td className="py-4 px-6 text-xs text-gray-500">{product.stockCount}</td>
+                              <td className="py-4 px-6 text-right">
+                                <div className="flex items-center justify-end gap-4">
+                                  <button onClick={() => handleEditClick(product)} className="text-gray-400 hover:text-blue-600 transition-colors" title="Edit Item">
+                                    <Edit size={16} />
+                                  </button>
+                                  <button onClick={() => handleDeleteClick(product._id || product.id)} className="text-gray-400 hover:text-red-600 transition-colors" title="Delete Permanently">
+                                    <Trash2 size={16} />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))
                       )}
                     </tbody>
                   </table>
@@ -434,16 +438,16 @@ const AdminDashboard = () => {
         {activeTab === 'Orders' && (
           <div className="animate-fade-in space-y-4">
             <div className="flex justify-between items-center mb-4">
-               <div className="relative w-full max-w-xs">
-                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
-                 <input 
-                   type="text" 
-                   placeholder="Search ID or Customer..." 
-                   value={searchTerm}
-                   onChange={(e) => setSearchTerm(e.target.value)}
-                   className="w-full bg-white border border-border pl-9 pr-4 py-2 text-xs outline-none focus:border-primary transition-colors"
-                 />
-               </div>
+              <div className="relative w-full max-w-xs">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+                <input
+                  type="text"
+                  placeholder="Search ID or Customer..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full bg-white border border-border pl-9 pr-4 py-2 text-xs outline-none focus:border-primary transition-colors"
+                />
+              </div>
             </div>
             <div className="bg-white border border-border shadow-sm overflow-x-auto">
               <table className="w-full min-w-[1000px] text-left border-collapse">
@@ -459,59 +463,58 @@ const AdminDashboard = () => {
                 </thead>
                 <tbody>
                   {ordersLoading ? (
-                      <tr><td colSpan="6" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">Synchronizing Orders...</td></tr>
+                    <tr><td colSpan="6" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">Synchronizing Orders...</td></tr>
                   ) : orders.length === 0 ? (
-                      <tr><td colSpan="6" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">No sales activity documented yet.</td></tr>
+                    <tr><td colSpan="6" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">No sales activity documented yet.</td></tr>
                   ) : (
                     orders
                       .filter(o => o._id.includes(searchTerm) || o.customerName.toLowerCase().includes(searchTerm.toLowerCase()) || o.customerEmail.toLowerCase().includes(searchTerm.toLowerCase()))
                       .map(order => (
-                      <tr key={order._id} className="border-b border-border/40 hover:bg-gray-50/50 transition-colors">
-                        <td className="py-4 px-6 text-xs font-bold text-gray-400">{order._id.substring(0, 8)}...</td>
-                        <td className="py-4 px-6 min-w-[250px]">
-                           <div className="text-sm font-bold font-headline">{order.customerName}</div>
-                           <div className="text-xs text-gray-500 mb-2">{String(order.customerEmail).toLowerCase()}</div>
-                           <div className="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap px-2 py-2 bg-gray-50 rounded-sm border border-gray-100">{order.shippingAddress}</div>
-                        </td>
-                        <td className="py-4 px-6 min-w-[250px]">
-                           <div className="flex flex-col gap-3">
-                             {order.products.map((item, idx) => (
-                               <div key={idx} className="flex items-center gap-3">
-                                 <div className="w-10 h-10 rounded-sm border border-gray-100 bg-gray-50 flex-shrink-0 overflow-hidden">
-                                   {item.productId?.image && <img src={item.productId.image.startsWith('http') ? item.productId.image : (item.productId.image.startsWith('/images') ? item.productId.image : `${import.meta.env.VITE_API_URL}${item.productId.image}`)} alt="product" className="w-full h-full object-cover" />}
-                                 </div>
-                                 <div className="flex flex-col">
-                                   <span className="text-[10px] font-bold font-headline uppercase truncate max-w-[150px]">{item.productId?.name || 'Deleted Product'}</span>
-                                   <span className="text-[10px] text-gray-500 font-bold">Qty: {item.quantity}</span>
-                                 </div>
-                               </div>
-                             ))}
-                           </div>
-                        </td>
-                        <td className="py-4 px-6 text-sm font-medium">{new Date(order.createdAt).toLocaleDateString()}</td>
-                        <td className="py-4 px-6 text-sm font-bold text-primary">₹{order.totalAmount.toLocaleString('en-IN')}</td>
-                        <td className="py-4 px-6">
-                          <span className={`px-2 py-1 text-[9px] font-bold uppercase tracking-widest rounded-sm ${
-                            order.status === 'Processing' ? 'bg-yellow-100 text-yellow-700' :
-                            order.status === 'Shipped' ? 'bg-blue-100 text-blue-700' :
-                            'bg-green-100 text-green-700'
-                          }`}>
-                            {order.status}
-                          </span>
-                        </td>
-                        <td className="py-4 px-6">
-                          <select 
-                            value={order.status} 
-                            onChange={(e) => handleUpdateOrderStatus(order._id, e.target.value)}
-                            className="text-xs border border-gray-200 p-1 outline-none font-bold text-gray-600"
-                          >
-                            <option value="Processing">Processing</option>
-                            <option value="Shipped">Shipped</option>
-                            <option value="Delivered">Delivered</option>
-                          </select>
-                        </td>
-                      </tr>
-                    ))
+                        <tr key={order._id} className="border-b border-border/40 hover:bg-gray-50/50 transition-colors">
+                          <td className="py-4 px-6 text-xs font-bold text-gray-400">{order._id.substring(0, 8)}...</td>
+                          <td className="py-4 px-6 min-w-[250px]">
+                            <div className="text-sm font-bold font-headline">{order.customerName}</div>
+                            <div className="text-xs text-gray-500 mb-2">{String(order.customerEmail).toLowerCase()}</div>
+                            <div className="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap px-2 py-2 bg-gray-50 rounded-sm border border-gray-100">{order.shippingAddress}</div>
+                          </td>
+                          <td className="py-4 px-6 min-w-[250px]">
+                            <div className="flex flex-col gap-3">
+                              {order.products.map((item, idx) => (
+                                <div key={idx} className="flex items-center gap-3">
+                                  <div className="w-10 h-10 rounded-sm border border-gray-100 bg-gray-50 flex-shrink-0 overflow-hidden">
+                                    {item.productId?.image && <img src={item.productId.image.startsWith('http') ? item.productId.image : (item.productId.image.startsWith('/images') ? item.productId.image : `${import.meta.env.VITE_API_URL}${item.productId.image}`)} alt="product" className="w-full h-full object-cover" />}
+                                  </div>
+                                  <div className="flex flex-col">
+                                    <span className="text-[10px] font-bold font-headline uppercase truncate max-w-[150px]">{item.productId?.name || 'Deleted Product'}</span>
+                                    <span className="text-[10px] text-gray-500 font-bold">Qty: {item.quantity}</span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="py-4 px-6 text-sm font-medium">{new Date(order.createdAt).toLocaleDateString()}</td>
+                          <td className="py-4 px-6 text-sm font-bold text-primary">₹{order.totalAmount.toLocaleString('en-IN')}</td>
+                          <td className="py-4 px-6">
+                            <span className={`px-2 py-1 text-[9px] font-bold uppercase tracking-widest rounded-sm ${order.status === 'Processing' ? 'bg-yellow-100 text-yellow-700' :
+                                order.status === 'Shipped' ? 'bg-blue-100 text-blue-700' :
+                                  'bg-green-100 text-green-700'
+                              }`}>
+                              {order.status}
+                            </span>
+                          </td>
+                          <td className="py-4 px-6">
+                            <select
+                              value={order.status}
+                              onChange={(e) => handleUpdateOrderStatus(order._id, e.target.value)}
+                              className="text-xs border border-gray-200 p-1 outline-none font-bold text-gray-600"
+                            >
+                              <option value="Processing">Processing</option>
+                              <option value="Shipped">Shipped</option>
+                              <option value="Delivered">Delivered</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))
                   )}
                 </tbody>
               </table>
@@ -545,9 +548,9 @@ const AdminDashboard = () => {
                         <td className="py-4 px-6 text-xs text-gray-500">{customer.email.toLowerCase()}</td>
                         <td className="py-4 px-6 text-xs text-gray-500">{customer.phone || 'N/A'}</td>
                         <td className="py-4 px-6">
-                           <div className="text-xs text-gray-700 max-w-[300px] bg-gray-50 p-2 border border-gray-100 rounded-sm whitespace-pre-wrap">
-                             {customer.address || 'No Address Provided'}
-                           </div>
+                          <div className="text-xs text-gray-700 max-w-[300px] bg-gray-50 p-2 border border-gray-100 rounded-sm whitespace-pre-wrap">
+                            {customer.address || 'No Address Provided'}
+                          </div>
                         </td>
                         <td className="py-4 px-6 text-xs text-gray-400">{new Date(customer.createdAt).toLocaleDateString()}</td>
                       </tr>
@@ -580,7 +583,7 @@ const AdminDashboard = () => {
                 <X size={20} />
               </button>
             </div>
-            
+
             <div className="relative flex-1 bg-gray-100 w-full">
               <Cropper
                 image={imageSrc}
@@ -592,7 +595,7 @@ const AdminDashboard = () => {
                 onZoomChange={setZoom}
               />
             </div>
-            
+
             <div className="p-6 border-t border-gray-100 bg-white">
               <div className="flex flex-col gap-2 mb-6">
                 <label className="text-xs font-headline font-bold uppercase tracking-widest text-gray-500">Zoom Controller</label>
