@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, ShoppingBag, X, Search, User } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -15,7 +15,9 @@ const Navbar = () => {
   const { state, dispatch, cartCount } = useCart();
   const { user, logout } = useAuth();
   const { products } = useProducts();
-  const navigate = useNavigate();
+   const navigate = useNavigate();
+  const location = useLocation();
+  const isHome = location.pathname === '/';
 
   useEffect(() => {
     // Close mobile menu when window is resized to desktop
@@ -69,7 +71,9 @@ const Navbar = () => {
       <header
         className={cn(
           'fixed top-0 left-0 right-0 z-50 transition-all duration-300 w-full',
-          isScrolled ? 'bg-white/80 backdrop-blur-md border-b border-border py-4' : 'bg-transparent py-6'
+          (isHome && !isScrolled) 
+            ? 'bg-transparent py-6 text-white' 
+            : 'bg-white/80 backdrop-blur-md border-b border-border py-4 text-primary'
         )}
       >
         <div className="container mx-auto px-6 lg:px-12 flex items-center justify-between">
@@ -99,7 +103,7 @@ const Navbar = () => {
             <Link to={user ? "/account" : "/login"} className="hidden md:flex p-2 hover:opacity-70 transition-opacity items-center gap-2">
               <User size={22} strokeWidth={1.5} />
               {user ? (
-                <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">{user.name}</span>
+                <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">{user.name.split(' ')[0]}</span>
               ) : (
                 <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">Sign In</span>
               )}
@@ -162,7 +166,7 @@ const Navbar = () => {
               </div>
               <div className="flex flex-col">
                 <span className="font-headline text-[10px] font-bold uppercase tracking-widest text-gray-400">Account</span>
-                <span className="font-headline text-xs font-bold uppercase tracking-[0.1em]">{user ? user.name : 'Sign In'}</span>
+                <span className="font-headline text-xs font-bold uppercase tracking-[0.1em]">{user ? user.name.split(' ')[0] : 'Sign In'}</span>
               </div>
             </Link>
 

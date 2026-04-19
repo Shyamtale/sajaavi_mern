@@ -18,6 +18,7 @@ const Account = () => {
 
   const [addressInput, setAddressInput] = useState(user?.address || '');
   const [phoneInput, setPhoneInput] = useState(user?.phone || '');
+  const [nameInput, setNameInput] = useState(user?.name || '');
   const [isUpdating, setIsUpdating] = useState(false);
   const [submitMsg, setSubmitMsg] = useState('');
 
@@ -51,7 +52,7 @@ const Account = () => {
     setIsUpdating(true);
     setSubmitMsg('');
     try {
-      await updateProfile(user.name, addressInput, phoneInput);
+      await updateProfile(nameInput, addressInput, phoneInput);
       setSubmitMsg('Profile securely synchronized with MongoDB.');
       setTimeout(() => setSubmitMsg(''), 3000);
     } catch (err) {
@@ -204,16 +205,32 @@ const Account = () => {
           {activeTab === 'profile' && (
             <div className="max-w-md">
               <h2 className="font-headline font-bold text-lg uppercase tracking-widest mb-6">Profile Details</h2>
-              <form className="space-y-6">
+              <form onSubmit={handleProfileUpdate} className="space-y-6">
+                {submitMsg && (
+                  <div className="p-4 bg-green-50 text-green-700 font-headline uppercase tracking-widest text-[10px] flex items-center gap-3">
+                    <CheckCircle size={16} /> {submitMsg}
+                  </div>
+                )}
                 <div>
                   <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Full Name</label>
-                  <input type="text" defaultValue={user.name} className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-sm" />
+                  <input 
+                    type="text" 
+                    value={nameInput} 
+                    onChange={e => setNameInput(e.target.value)}
+                    className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-sm" 
+                  />
                 </div>
                 <div>
                   <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Email Address</label>
-                  <input type="email" defaultValue={user.email} disabled className="w-full border border-gray-100 bg-gray-50 py-3 px-4 text-gray-500 text-sm rounded-sm" />
+                  <input type="email" defaultValue={user.email} disabled className="w-full border border-gray-100 bg-gray-50 py-3 px-4 text-gray-500 text-sm rounded-sm cursor-not-allowed opacity-70" />
                 </div>
-                <button type="button" className="bg-primary text-white font-headline font-bold uppercase tracking-widest text-xs py-4 px-8 hover:bg-primary/90 transition-colors rounded-sm active:scale-[0.98]">Save Changes</button>
+                <button 
+                  type="submit" 
+                  disabled={isUpdating}
+                  className="w-full sm:w-auto bg-primary text-white font-headline font-bold uppercase tracking-widest text-xs py-4 px-8 hover:bg-primary/90 transition-colors rounded-sm active:scale-[0.98]"
+                >
+                  {isUpdating ? 'Synchronizing...' : 'Save Profile Changes'}
+                </button>
               </form>
             </div>
           )}

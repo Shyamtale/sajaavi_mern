@@ -1,4 +1,5 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
+import { ReactLenis } from 'lenis/react'
 import { useEffect } from 'react'
 import { AuthProvider } from './context/AuthContext'
 import { WishlistProvider } from './context/WishlistContext'
@@ -23,6 +24,7 @@ function ScrollToTop() {
 
 function App() {
   return (
+    <ReactLenis root>
     <AuthProvider>
       <WishlistProvider>
         <ProductProvider>
@@ -45,6 +47,7 @@ function App() {
         </ProductProvider>
       </WishlistProvider>
     </AuthProvider>
+    </ReactLenis>
   )
 }
 
