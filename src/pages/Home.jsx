@@ -42,8 +42,17 @@ const Home = () => {
       </section>
 
       {/* Visual Category Navigation */}
-      <section className="container mx-auto px-6 lg:px-12 py-24">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <section className="container mx-auto px-6 lg:px-12 pt-16 pb-16 md:pt-20 md:pb-24">
+        <div className="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-border/80 pb-6">
+          <div>
+            <span className="font-headline tracking-widest text-[10px] text-gray-500 uppercase mb-2 block">Collections</span>
+            <h2 className="font-headline text-2xl md:text-3xl font-extrabold tracking-[0.15em] uppercase">Shop</h2>
+          </div>
+          <Link to="/shop" className="text-xs font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-500 transition-colors mt-4 md:mt-0 underline underline-offset-[6px]">
+            View All
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {[
             { name: "Necklaces", image: "/images/image1.png" },
             { name: "Earcuffs", image: "/images/image2.png" },

@@ -103,7 +103,7 @@ const Navbar = () => {
             <Link to={user ? "/account" : "/login"} className="hidden md:flex p-2 hover:opacity-70 transition-opacity items-center gap-2">
               <User size={22} strokeWidth={1.5} />
               {user ? (
-                <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">{user.name.split(' ')[0]}</span>
+                <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">{user?.name?.split(' ')[0] || 'User'}</span>
               ) : (
                 <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">Sign In</span>
               )}
@@ -166,7 +166,7 @@ const Navbar = () => {
               </div>
               <div className="flex flex-col">
                 <span className="font-headline text-[10px] font-bold uppercase tracking-widest text-gray-400">Account</span>
-                <span className="font-headline text-xs font-bold uppercase tracking-[0.1em]">{user ? user.name.split(' ')[0] : 'Sign In'}</span>
+                <span className="font-headline text-xs font-bold uppercase tracking-[0.1em]">{user ? (user?.name?.split(' ')[0] || 'User') : 'Sign In'}</span>
               </div>
             </Link>
 

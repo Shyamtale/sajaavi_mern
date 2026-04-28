@@ -50,61 +50,61 @@ const ProductDetail = () => {
         </button>
       </div>
 
-      <div className="container mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24">
-        {/* Product Images */}
-        <div className="md:sticky md:top-24 md:self-start">
-          <div className="aspect-[3/4] bg-surface-container overflow-hidden rounded-sm border border-border">
+      <div className="container mx-auto px-4 md:px-6 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
+        {/* Product Images (Smaller, taking 5 columns) */}
+        <div className="w-full md:col-span-5 md:sticky md:top-32 md:self-start">
+          <div className="w-full max-w-[400px] mx-auto md:max-w-none aspect-square md:aspect-[4/5] bg-[#f9f9f9] overflow-hidden rounded-sm border border-gray-100">
             <img 
               src={product.image} 
               alt={product.name} 
-              className="w-full h-full object-cover animate-fade-in"
+              className="w-full h-full object-cover object-center"
             />
           </div>
         </div>
 
-        {/* Product Info */}
-        <div className="flex flex-col pt-4 md:pt-12">
+        {/* Product Info (Takes remaining 7 columns, tighter spacing) */}
+        <div className="flex flex-col pt-2 md:pt-4 md:col-span-7 lg:pl-8">
           {/* Breadcrumbs */}
-          <div className="flex items-center gap-2 text-[10px] font-headline font-bold uppercase tracking-widest text-gray-400 mb-6">
+          <div className="flex items-center gap-2 text-[10px] font-headline font-bold uppercase tracking-widest text-gray-400 mb-4">
             <span>Shop</span>
             <ChevronRight size={12} />
             <span className="text-primary">{product.category}</span>
           </div>
 
-          <h1 className="font-headline font-extrabold text-4xl lg:text-5xl uppercase tracking-widest mb-4">
+          <h1 className="font-headline font-extrabold text-3xl lg:text-4xl uppercase tracking-widest mb-3">
             {product.name}
           </h1>
           
-          <div className="flex items-end gap-6 mb-12">
-            <p className="text-2xl font-light">₹{product.price.toLocaleString('en-IN')}</p>
+          <div className="flex items-end gap-4 mb-8">
+            <p className="text-xl font-light">₹{product.price.toLocaleString('en-IN')}</p>
             {(product.stockCount > 0 || product.stockCount === undefined) && (
-              <span className={`px-3 py-1 border text-[10px] font-bold uppercase tracking-widest rounded-sm shadow-sm ${(product.stockCount || 5) <= 3 ? 'bg-orange-50 text-orange-600 border-orange-200 animate-pulse' : 'bg-gray-50 text-gray-500 border-gray-200'}`}>
-                {(product.stockCount || 5) <= 3 ? `Hurry! Only ${product.stockCount || 5} left in stock` : `Only ${product.stockCount || 5} pieces available`}
+              <span className={`px-2 py-0.5 border text-[9px] font-bold uppercase tracking-widest rounded-sm shadow-sm ${(product.stockCount || 5) <= 3 ? 'bg-orange-50 text-orange-600 border-orange-200 animate-pulse' : 'bg-gray-50 text-gray-500 border-gray-200'}`}>
+                {(product.stockCount || 5) <= 3 ? `Hurry! Only ${product.stockCount || 5} left` : `Only ${product.stockCount || 5} available`}
               </span>
             )}
             {product.stockCount === 0 && (
-              <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold uppercase tracking-widest rounded-sm shadow-sm">
+              <span className="px-2 py-0.5 bg-red-50 text-red-600 border border-red-200 text-[9px] font-bold uppercase tracking-widest rounded-sm shadow-sm">
                 Sold Out
               </span>
             )}
           </div>
 
-          <div className="w-full border-t border-border/60 py-8 mb-8">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="font-headline font-bold text-xs uppercase tracking-widest text-gray-500">Select Option</h3>
-              <button className="text-[10px] uppercase font-bold tracking-widest underline underline-offset-4 text-gray-400 hover:text-primary transition-colors">
+          <div className="w-full border-t border-border/60 py-6 mb-6">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="font-headline font-bold text-[11px] uppercase tracking-widest text-gray-500">Select Option</h3>
+              <button className="text-[9px] uppercase font-bold tracking-widest underline underline-offset-4 text-gray-400 hover:text-primary transition-colors">
                 Care Guide
               </button>
             </div>
             
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-3">
               {product.sizes.map((size) => (
                 <button
                   key={size}
                   onClick={() => setSelectedSize(size)}
-                  className={`w-14 h-14 flex items-center justify-center font-headline font-bold text-sm transition-all border ${
+                  className={`w-12 h-12 flex items-center justify-center font-headline font-bold text-xs transition-all border ${
                     selectedSize === size 
-                      ? 'border-primary bg-primary text-white shadow-lg' 
+                      ? 'border-primary bg-primary text-white shadow-md' 
                       : 'border-border text-primary hover:border-gray-400'
                   }`}
                 >
@@ -112,29 +112,27 @@ const ProductDetail = () => {
                 </button>
               ))}
             </div>
-            
-            {/* Added error feedback directly in UX instead of alert if wanted, but alert works for now */}
           </div>
 
           <Button 
-            className={`w-full py-6 text-sm mb-12 shadow-xl shadow-primary/5 ${product.stockCount === 0 ? 'opacity-50 cursor-not-allowed bg-gray-400' : ''}`}
+            className={`w-full py-4 text-sm mb-8 shadow-lg shadow-primary/5 ${product.stockCount === 0 ? 'opacity-50 cursor-not-allowed bg-gray-400' : ''}`}
             onClick={handleAddToCart}
             disabled={product.stockCount === 0}
           >
             {product.stockCount === 0 ? 'Out of Stock' : 'Add to Bag'}
           </Button>
 
-          <div className="space-y-8">
+          <div className="space-y-6">
             <div>
-              <h4 className="font-headline font-bold text-xs uppercase tracking-widest mb-4">Description</h4>
-              <p className="text-gray-600 leading-relaxed font-light">
+              <h4 className="font-headline font-bold text-[11px] uppercase tracking-widest mb-2">Description</h4>
+              <p className="text-sm text-gray-600 leading-relaxed font-light">
                 {product.description}
               </p>
             </div>
             
-            <div className="border-t border-border/60 pt-8">
-              <h4 className="font-headline font-bold text-xs uppercase tracking-widest mb-4">Shipping & Returns</h4>
-              <p className="text-sm text-gray-600 leading-relaxed font-light">
+            <div className="border-t border-border/60 pt-6">
+              <h4 className="font-headline font-bold text-[11px] uppercase tracking-widest mb-2">Shipping & Returns</h4>
+              <p className="text-xs text-gray-600 leading-relaxed font-light">
                 Complimentary standard shipping on all orders. Free returns within 30 days of delivery.
               </p>
             </div>

@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import ProductCard from '../components/product/ProductCard';
 import { useProducts } from '../context/ProductContext';
 
@@ -46,67 +48,60 @@ const Shop = () => {
     return result;
   }, [filter, sortBy, selectedMaterials]);
 
-  if (loading) return <div className="min-h-screen pt-32 pb-24 flex items-center justify-center font-headline uppercase tracking-widest text-sm text-gray-500">Syncing with Backend Inventory...</div>;
+  if (loading) return <div className="min-h-screen pt-24 pb-24 flex items-center justify-center font-headline uppercase tracking-widest text-sm text-gray-500">Syncing with Backend Inventory...</div>;
 
   return (
-    <div className="min-h-screen pt-32 pb-24 container mx-auto px-6 lg:px-12">
-      <div className="mb-16">
+    <div className="min-h-screen pt-24 pb-24 container mx-auto px-6 lg:px-12 relative">
+      {/* Desktop Home Button (Absolute to avoid pushing title down) */}
+      <Link 
+        to="/" 
+        className="absolute top-24 left-6 lg:left-12 hidden md:flex items-center text-[10px] font-headline font-bold uppercase tracking-widest text-gray-400 hover:text-primary transition-colors"
+      >
+        <ArrowLeft size={14} className="mr-2" /> Home
+      </Link>
+      
+      <div className="mb-12 md:mb-20 flex flex-col items-center text-center">
+        {/* Mobile Home Button */}
+        <div className="w-full flex justify-start md:hidden mb-6">
+          <Link to="/" className="flex items-center text-[10px] font-headline font-bold uppercase tracking-widest text-gray-400 hover:text-primary transition-colors">
+            <ArrowLeft size={14} className="mr-2" /> Home
+          </Link>
+        </div>
+
         <h1 className="font-headline font-extrabold text-4xl md:text-5xl tracking-widest uppercase mb-4">Shop</h1>
-        <p className="text-gray-500 max-w-xl text-sm md:text-base">
-          Explore our complete collection of handcrafted fine jewelry. 
-          Use the filters to refine your view by material, price, and category.
+        <p className="text-gray-500 max-w-xl text-sm md:text-base mb-12">
+          Explore our complete collection of handcrafted fine jewelry.
         </p>
+
+        {/* Categories (Beautiful Tabs) */}
+        <div className="flex flex-wrap justify-center gap-6 md:gap-12">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setFilter(cat)}
+              className={`font-headline text-xs md:text-sm uppercase tracking-[0.2em] transition-all duration-300 pb-2 border-b-2 ${
+                filter === cat 
+                  ? 'border-primary text-primary font-bold' 
+                  : 'border-transparent text-gray-400 hover:text-gray-800'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-12 items-start">
-        {/* Sidebar Filters */}
-        <aside className="w-full md:w-64 shrink-0 space-y-10 md:sticky md:top-32">
-          
-          {/* Categories */}
-          <div>
-            <h3 className="font-headline font-bold text-[10px] uppercase tracking-widest text-gray-400 mb-6 pb-2 border-b border-gray-100">Category</h3>
-            <ul className="flex flex-row md:flex-col gap-4 md:gap-3 overflow-x-auto pb-4 md:pb-0 scrollbar-hide">
-              {categories.map((cat) => (
-                <li key={cat}>
-                  <button
-                    onClick={() => setFilter(cat)}
-                    className={`font-headline text-[11px] md:text-xs uppercase tracking-[0.15em] transition-colors whitespace-nowrap ${
-                      filter === cat ? 'font-bold text-primary' : 'text-gray-500 hover:text-primary'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Sort By */}
-          <div>
-            <h3 className="font-headline font-bold text-[10px] uppercase tracking-widest text-gray-400 mb-6 pb-2 border-b border-gray-100">Sort By</h3>
-            <div className="relative">
-              <select 
-                value={sortBy} 
-                onChange={(e) => setSortBy(e.target.value)}
-                className="w-full bg-transparent font-headline text-[11px] uppercase tracking-widest border border-border/60 py-3 px-4 focus:outline-none focus:border-primary cursor-pointer appearance-none rounded-sm"
-              >
-                <option value="newest">New Arrivals</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Filter by Material */}
-          <div className="hidden md:block">
-            <h3 className="font-headline font-bold text-[10px] uppercase tracking-widest text-gray-400 mb-6 pb-2 border-b border-gray-100">Material</h3>
-            <div className="space-y-4">
+      <div className="flex flex-col gap-8">
+        {/* Subtle Filter Row */}
+        <div className="flex flex-col md:flex-row justify-between md:items-end gap-6 mb-8 border-b border-gray-100 pb-4">
+          {/* Materials Filter */}
+          <div className="flex flex-col md:flex-row md:items-center gap-4">
+            <span className="font-headline font-bold text-[10px] uppercase tracking-widest text-gray-400">Materials:</span>
+            <div className="flex flex-wrap gap-4">
               {materials.map(material => (
-                <label key={material} className="flex items-center gap-3 cursor-pointer group">
-                  <div className={`w-4 h-4 border flex items-center justify-center rounded-sm transition-colors ${selectedMaterials.includes(material) ? 'bg-primary border-primary text-white' : 'border-gray-300 group-hover:border-primary'}`}>
-                    {selectedMaterials.includes(material) && <span className="text-[10px] font-bold">✓</span>}
-                  </div>
-                  <span className="font-headline text-[11px] uppercase tracking-widest text-gray-600 select-none">{material}</span>
+                <label key={material} className="flex items-center gap-2 cursor-pointer group">
+                  <div className={`w-3 h-3 rounded-full border transition-colors ${selectedMaterials.includes(material) ? 'bg-primary border-primary' : 'border-gray-300 group-hover:border-primary'}`} />
+                  <span className={`font-headline text-[10px] uppercase tracking-widest transition-colors ${selectedMaterials.includes(material) ? 'text-primary font-bold' : 'text-gray-500 group-hover:text-gray-800'}`}>{material}</span>
                   <input 
                     type="checkbox" 
                     className="hidden" 
@@ -116,19 +111,25 @@ const Shop = () => {
                 </label>
               ))}
             </div>
-            {selectedMaterials.length > 0 && (
-              <button 
-                onClick={() => setSelectedMaterials([])}
-                className="mt-6 text-[10px] uppercase font-headline font-bold tracking-widest text-gray-400 underline underline-offset-4 hover:text-primary transition-colors block"
-              >
-                Clear Filters
-              </button>
-            )}
           </div>
-        </aside>
+
+          {/* Sort */}
+          <div className="flex items-center gap-3">
+            <span className="font-headline font-bold text-[10px] uppercase tracking-widest text-gray-400">Sort By:</span>
+            <select 
+              value={sortBy} 
+              onChange={(e) => setSortBy(e.target.value)}
+              className="bg-transparent font-headline text-[10px] uppercase tracking-widest text-primary focus:outline-none cursor-pointer appearance-none border-b border-transparent hover:border-gray-200 pb-1 transition-colors"
+            >
+              <option value="newest">New Arrivals</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
 
         {/* Product Grid */}
-        <div className="flex-1 w-full">
+        <div className="w-full">
           {filteredAndSortedProducts.length === 0 ? (
             <div className="py-24 text-center border border-dashed border-gray-200 rounded-sm bg-gray-50/50">
               <p className="font-headline text-gray-500 uppercase tracking-widest text-sm mb-4">No products match your filters.</p>
@@ -140,7 +141,7 @@ const Shop = () => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-x-4 gap-y-12 md:gap-x-8 md:gap-y-16">
               {filteredAndSortedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
