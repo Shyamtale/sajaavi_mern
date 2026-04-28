@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { X, Minus, Plus, Trash2, Loader2, CheckCircle, Navigation, AlertCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +9,7 @@ import Button from '../ui/Button';
 const CartDrawer = ({ isOpen, onClose }) => {
   const { state, dispatch, cartTotal } = useCart();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [checkoutStatus, setCheckoutStatus] = useState('idle');
   const [addressMode, setAddressMode] = useState(user?.address ? 'saved' : 'manual');
   const [shippingAddress, setShippingAddress] = useState(user?.address || '');
@@ -232,11 +234,12 @@ const CartDrawer = ({ isOpen, onClose }) => {
         {state.items.length > 0 && (
           <div className="p-6 bg-white border-t border-border/50 shadow-[0_-10px_30px_rgba(0,0,0,0.02)] flex flex-col gap-4">
             
-            <div className="flex flex-col gap-3">
-              <div className="flex justify-between items-center">
-                 <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-gray-500">Shipping Destination</label>
-                 {addressError && <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest animate-pulse">{addressError}</span>}
-              </div>
+            {user && (
+              <div className="flex flex-col gap-3">
+                <div className="flex justify-between items-center">
+                   <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-gray-500">Shipping Destination</label>
+                   {addressError && <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest animate-pulse">{addressError}</span>}
+                </div>
 
               {/* Address Mode Selector */}
               <div className="flex flex-wrap gap-2 p-1 bg-gray-100 rounded-sm w-fit mb-1">
@@ -277,6 +280,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                 />
               )}
             </div>
+            )}
 
             <div className="flex justify-between items-center my-2">
               <span className="font-headline uppercase tracking-widest text-sm text-gray-500">Subtotal</span>
@@ -286,10 +290,10 @@ const CartDrawer = ({ isOpen, onClose }) => {
               <div className="w-full bg-green-50 text-green-700 font-headline font-bold uppercase tracking-widest text-xs py-4 flex justify-center items-center gap-2 rounded-sm shadow-sm transition-all duration-300">
                 <CheckCircle size={16} /> Order Live in Admin Panel!
               </div>
-            ) : checkoutStatus === 'error' ? (
-              <div className="w-full bg-error/10 text-error font-headline font-bold uppercase tracking-widest text-xs py-4 flex justify-center items-center rounded-sm">
-                Checkout Failed
-              </div>
+            ) : !user ? (
+              <Button className="w-full" onClick={() => { onClose(); navigate('/login'); }}>
+                Login to Checkout
+              </Button>
             ) : (
               <Button className="w-full" onClick={handleCheckout} disabled={checkoutStatus === 'loading'}>
                 {checkoutStatus === 'loading' ? <span className="flex items-center gap-2 justify-center"><Loader2 className="animate-spin" size={16} /> Processing Sequence...</span> : 'Confirm & Buy'}
