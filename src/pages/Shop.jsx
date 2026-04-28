@@ -74,12 +74,12 @@ const Shop = () => {
         </p>
 
         {/* Categories (Beautiful Tabs) */}
-        <div className="flex flex-wrap justify-center gap-6 md:gap-12">
+        <div className="flex overflow-x-auto w-full max-w-[100vw] md:w-auto md:flex-wrap justify-start md:justify-center gap-6 md:gap-12 pb-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setFilter(cat)}
-              className={`font-headline text-xs md:text-sm uppercase tracking-[0.2em] transition-all duration-300 pb-2 border-b-2 ${
+              className={`flex-shrink-0 whitespace-nowrap font-headline text-xs md:text-sm uppercase tracking-[0.2em] transition-all duration-300 pb-2 border-b-2 ${
                 filter === cat 
                   ? 'border-primary text-primary font-bold' 
                   : 'border-transparent text-gray-400 hover:text-gray-800'
@@ -95,11 +95,11 @@ const Shop = () => {
         {/* Subtle Filter Row */}
         <div className="flex flex-col md:flex-row justify-between md:items-end gap-6 mb-8 border-b border-gray-100 pb-4">
           {/* Materials Filter */}
-          <div className="flex flex-col md:flex-row md:items-center gap-4">
-            <span className="font-headline font-bold text-[10px] uppercase tracking-widest text-gray-400">Materials:</span>
-            <div className="flex flex-wrap gap-4">
+          <div className="flex flex-col md:flex-row md:items-center gap-4 overflow-hidden w-full md:w-auto">
+            <span className="font-headline font-bold text-[10px] uppercase tracking-widest text-gray-400 flex-shrink-0">Materials:</span>
+            <div className="flex overflow-x-auto md:flex-wrap gap-6 md:gap-4 pb-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full md:w-auto">
               {materials.map(material => (
-                <label key={material} className="flex items-center gap-2 cursor-pointer group">
+                <label key={material} className="flex items-center gap-2 cursor-pointer group flex-shrink-0 whitespace-nowrap">
                   <div className={`w-3 h-3 rounded-full border transition-colors ${selectedMaterials.includes(material) ? 'bg-primary border-primary' : 'border-gray-300 group-hover:border-primary'}`} />
                   <span className={`font-headline text-[10px] uppercase tracking-widest transition-colors ${selectedMaterials.includes(material) ? 'text-primary font-bold' : 'text-gray-500 group-hover:text-gray-800'}`}>{material}</span>
                   <input 

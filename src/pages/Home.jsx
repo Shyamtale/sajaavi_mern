@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import ProductCard from '../components/product/ProductCard';
 import { useProducts } from '../context/ProductContext';
-import { ArrowRight, Truck, RefreshCcw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Truck, RefreshCcw, ShieldCheck, Star } from 'lucide-react';
 
 const Home = () => {
   const { products, loading } = useProducts();
@@ -46,7 +46,7 @@ const Home = () => {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 border-b border-border/80 pb-6 gap-4">
           <div>
             <span className="font-headline tracking-widest text-[10px] text-gray-500 uppercase mb-2 block">Collections</span>
-            <h2 className="font-headline text-2xl md:text-3xl font-extrabold tracking-[0.15em] uppercase">Shop</h2>
+            <h2 className="font-headline text-xl md:text-3xl font-extrabold tracking-[0.15em] uppercase">Explore Shop</h2>
           </div>
           <Link to="/shop" className="text-xs font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-500 transition-colors mt-4 md:mt-0 underline underline-offset-[6px]">
             View All
@@ -76,14 +76,14 @@ const Home = () => {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 border-b border-border/80 pb-6 gap-4">
           <div>
             <span className="font-headline tracking-widest text-[10px] text-gray-500 uppercase mb-2 block">Curated</span>
-            <h2 className="font-headline text-2xl md:text-3xl font-extrabold tracking-[0.15em] uppercase">New Arrivals</h2>
+            <h2 className="font-headline text-xl md:text-3xl font-extrabold tracking-[0.15em] uppercase">New Arrivals</h2>
           </div>
           <Link to="/shop" className="text-xs font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-500 transition-colors mt-4 md:mt-0 underline underline-offset-[6px]">
             View All
           </Link>
         </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-x-4 gap-y-12 md:gap-x-8 md:gap-y-16">
           {featuredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -91,10 +91,29 @@ const Home = () => {
       </section>
 
       {/* Editorial / Lookbook Section */}
-      <section className="w-full bg-white py-32 overflow-hidden border-t border-border/40 mt-16">
-        <div className="container mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center gap-16 md:gap-24">
-          <div className="flex-1 space-y-8 order-2 md:order-1">
-            <span className="font-headline tracking-widest text-[10px] text-gray-400 border border-gray-200 px-3 py-1 uppercase rounded-sm">The Saajaviii Promise</span>
+      <section className="w-full bg-white py-16 md:py-24 overflow-hidden border-t border-border/40 mt-8">
+        <div className="container mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center gap-12 md:gap-24">
+          <div className="flex-1 space-y-6 order-2 md:order-1">
+            {/* Trust Signal / Guarantee Badge */}
+            <div className="flex items-center gap-3 pb-2 animate-fade-in">
+              <div className="relative flex items-center justify-center w-14 h-14">
+                {/* Decorative Ribbon Tails */}
+                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex w-10 justify-between z-0">
+                  <div className="w-3 h-6 bg-yellow-600/30 skew-y-[20deg] rounded-sm"></div>
+                  <div className="w-3 h-6 bg-yellow-600/30 -skew-y-[20deg] rounded-sm"></div>
+                </div>
+                {/* Star Seal */}
+                <div className="relative z-10 w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg border border-gray-100">
+                  <Star size={26} strokeWidth={1} className="fill-yellow-400 text-yellow-500 drop-shadow-sm" />
+                </div>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs md:text-sm text-primary uppercase tracking-[0.2em] font-headline font-extrabold">Premium Quality</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest font-headline font-bold">100% Authentic Guarantee</span>
+              </div>
+            </div>
+            
+            <span className="font-headline tracking-widest text-[10px] text-gray-400 border border-gray-200 px-3 py-1 uppercase rounded-sm inline-block">The Saajaviii Promise</span>
             <h2 className="font-headline font-extrabold text-4xl lg:text-5xl tracking-widest uppercase leading-[1.1] mt-6 text-primary">
               Crafted for<br/>Everyday<br/>Elegance.
             </h2>
@@ -109,10 +128,10 @@ const Home = () => {
           </div>
           <div className="flex-1 w-full relative order-1 md:order-2 h-[500px] md:h-[600px]">
             <div className="absolute top-0 right-0 w-[80%] h-[90%] bg-gray-100 overflow-hidden shadow-sm">
-              <img src="/images/prod_6.png" alt="Jewelry Lookbook 1" className="w-full h-full object-cover object-top" />
+              <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2670&auto=format&fit=crop" alt="Jewelry Lookbook 1" className="w-full h-full object-cover object-top" />
             </div>
             <div className="absolute bottom-0 left-0 w-[55%] h-[60%] bg-white border-[8px] border-white overflow-hidden shadow-2xl">
-              <img src="/images/prod_5.png" alt="Jewelry Lookbook 2" className="w-full h-full object-cover object-center" />
+              <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2670&auto=format&fit=crop" alt="Jewelry Lookbook 2" className="w-full h-full object-cover object-center" />
             </div>
           </div>
         </div>
@@ -120,25 +139,52 @@ const Home = () => {
 
       {/* Social Proof / IG Grid */}
       <section className="container mx-auto px-6 lg:px-12 py-32 border-t border-border/40">
-        <div className="text-center mb-16">
-          <span className="font-headline tracking-[0.2em] text-[10px] text-gray-500 uppercase mb-3 block">Social Proof</span>
-          <h2 className="font-headline text-2xl md:text-3xl font-extrabold tracking-widest uppercase text-primary">Spotted in Saajaviii</h2>
-          <a href="#" className="inline-block text-sm text-gray-400 mt-4 hover:text-primary transition-colors hover:underline underline-offset-4">@saajaviii</a>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {[
-            "/images/prod_1.png",
-            "/images/prod_2.png",
-            "/images/prod_3.png",
-            "/images/prod_4.png"
-          ].map((src, idx) => (
-             <div key={idx} className="aspect-square bg-gray-100 overflow-hidden relative group cursor-pointer shadow-sm">
-               <img src={src} alt={`Instagram ${idx}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1s]" />
-               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                 <span className="text-white font-headline uppercase text-[10px] tracking-[0.2em] font-bold border-b border-white pb-1">Shop Look</span>
+        <div className="flex flex-col lg:flex-row gap-16 lg:gap-12">
+          
+          {/* Instagram Account Info & Reel */}
+          <div className="w-full lg:w-1/3 flex flex-col items-center lg:items-start text-center lg:text-left">
+            <span className="font-headline tracking-[0.2em] text-[10px] text-gray-500 uppercase mb-3 block">Join The Community</span>
+            <h2 className="font-headline text-3xl md:text-4xl font-extrabold tracking-widest uppercase text-primary mb-6">@saajaviii</h2>
+            <a href="https://instagram.com/saajaviii" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center font-headline font-bold tracking-[0.1em] text-xs uppercase py-3 px-8 border border-border text-primary hover:bg-gray-50 transition-colors mb-12 w-full md:w-auto">
+              Follow Us
+            </a>
+            
+            {/* Reel Video */}
+            <div className="w-full max-w-[280px] lg:max-w-full aspect-[9/16] bg-gray-100 relative group cursor-pointer overflow-hidden shadow-xl rounded-sm mx-auto lg:mx-0">
+              {/* Using a placeholder jewelry-like video from Pexels for the Reel effect */}
+              <video 
+                src="https://videos.pexels.com/video-files/3752531/3752531-uhd_1440_2560_30fps.mp4" 
+                autoPlay loop muted playsInline 
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s] ease-out" 
+              />
+              <div className="absolute top-4 right-4 bg-black/30 backdrop-blur-md p-2.5 rounded-full text-white">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M5 3L19 12L5 21V3Z"/></svg>
+              </div>
+              <div className="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-black/80 to-transparent"></div>
+              <div className="absolute bottom-6 left-6 right-6 text-white text-left">
+                <p className="font-headline text-xs font-bold uppercase tracking-widest drop-shadow-md mb-2">New Collection Drop</p>
+                <p className="text-[10px] font-light opacity-90 line-clamp-2">Experience the elegance of our latest handcrafted pieces. Link in bio to shop. ✨</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Static Image Grid */}
+          <div className="w-full lg:w-2/3 grid grid-cols-2 gap-4 md:gap-6 h-fit">
+            {[
+              "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=1000&auto=format&fit=crop",
+              "https://images.unsplash.com/photo-1599643478514-4a410f060896?q=80&w=1000&auto=format&fit=crop",
+              "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1000&auto=format&fit=crop",
+              "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=1000&auto=format&fit=crop"
+            ].map((src, idx) => (
+               <div key={idx} className="aspect-square bg-gray-100 overflow-hidden relative group cursor-pointer shadow-sm">
+                 <img src={src} alt={`Instagram ${idx}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1s]" />
+                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                   <span className="text-white font-headline uppercase text-[10px] tracking-[0.2em] font-bold border-b border-white pb-1">Shop Look</span>
+                 </div>
                </div>
-             </div>
-          ))}
+            ))}
+          </div>
+
         </div>
       </section>
 

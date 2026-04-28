@@ -7,19 +7,9 @@ const Footer = () => {
       <div className="container mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-white/10 pb-12">
         <div className="md:col-span-2">
           <h2 className="font-headline font-extrabold text-2xl tracking-[0.2em] uppercase mb-6">Saajaviii</h2>
-          <p className="text-white/60 text-sm max-w-sm leading-relaxed mb-8">
+          <p className="text-white/60 text-sm max-w-sm leading-relaxed">
             Minimalist essentials for the modern wardrobe. Designed with purpose, crafted with uncompromising quality.
           </p>
-          <div className="flex gap-4">
-            <input 
-              type="email" 
-              placeholder="Newsletter Signup" 
-              className="bg-transparent border-b border-white/30 px-0 py-2 text-sm w-full max-w-[240px] focus:outline-none focus:border-white transition-colors"
-            />
-            <button className="text-xs font-headline uppercase tracking-widest hover:text-white/70 transition-colors">
-              Subscribe
-            </button>
-          </div>
         </div>
         
         <div>
