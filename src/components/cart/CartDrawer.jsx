@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Minus, Plus, Trash2, Loader2, CheckCircle } from 'lucide-react';
+import { X, Minus, Plus, Trash2, Loader2, CheckCircle, Navigation, AlertCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../lib/utils';
@@ -9,16 +9,17 @@ const CartDrawer = ({ isOpen, onClose }) => {
   const { state, dispatch, cartTotal } = useCart();
   const { user } = useAuth();
   const [checkoutStatus, setCheckoutStatus] = useState('idle');
-  const [addressMode, setAddressMode] = useState(user?.address ? 'saved' : 'new');
+  const [addressMode, setAddressMode] = useState(user?.address ? 'saved' : 'manual');
   const [shippingAddress, setShippingAddress] = useState(user?.address || '');
   const [addressError, setAddressError] = useState('');
+  const [isLocating, setIsLocating] = useState(false);
 
   const handleCheckout = async () => {
     if (state.items.length === 0) return;
     setAddressError('');
     
-    if (!shippingAddress.trim()) {
-      setAddressError('Please enter a valid shipping destination below.');
+    if (!shippingAddress.trim() || isLocating) {
+      setAddressError('Please provide a valid shipping destination before proceeding.');
       return;
     }
 
@@ -117,6 +118,46 @@ const CartDrawer = ({ isOpen, onClose }) => {
     dispatch({ type: 'REMOVE_ITEM', payload: item });
   };
 
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      setAddressError('Geolocation is not supported by your browser.');
+      return;
+    }
+
+    setIsLocating(true);
+    setAddressError('');
+    setAddressMode('gps');
+    setShippingAddress('Locating...');
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          const data = await response.json();
+          
+          if (data && data.display_name) {
+            setShippingAddress(data.display_name);
+          } else {
+            setAddressError('Could not resolve address from coordinates.');
+            setShippingAddress('');
+          }
+        } catch (error) {
+          setAddressError('Error contacting location service.');
+          setShippingAddress('');
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (error) => {
+        setIsLocating(false);
+        setAddressError('Please allow location permissions in your browser.');
+        setShippingAddress('');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
+
   return (
     <>
       {/* Backdrop */}
@@ -197,23 +238,29 @@ const CartDrawer = ({ isOpen, onClose }) => {
                  {addressError && <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest animate-pulse">{addressError}</span>}
               </div>
 
-              {/* Address Mode Selector if user has saved data */}
-              {user?.address && (
-                <div className="flex gap-2 p-1 bg-gray-100 rounded-sm w-fit mb-1">
+              {/* Address Mode Selector */}
+              <div className="flex flex-wrap gap-2 p-1 bg-gray-100 rounded-sm w-fit mb-1">
+                {user?.address && (
                   <button 
                     onClick={() => { setAddressMode('saved'); setShippingAddress(user.address); setAddressError(''); }}
-                    className={`px-3 py-1 text-[9px] uppercase font-bold tracking-widest rounded-sm transition-all ${addressMode === 'saved' ? 'bg-white text-primary shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                    className={`px-3 py-1.5 text-[9px] uppercase font-bold tracking-widest rounded-sm transition-all ${addressMode === 'saved' ? 'bg-white text-primary shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
                   >
-                    Profile Address
+                    Saved Profile
                   </button>
-                  <button 
-                    onClick={() => { setAddressMode('new'); setShippingAddress(''); setAddressError(''); }}
-                    className={`px-3 py-1 text-[9px] uppercase font-bold tracking-widest rounded-sm transition-all ${addressMode === 'new' ? 'bg-white text-primary shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
-                  >
-                    Add New
-                  </button>
-                </div>
-              )}
+                )}
+                <button 
+                  onClick={handleGetLocation}
+                  className={`px-3 py-1.5 text-[9px] uppercase font-bold tracking-widest rounded-sm transition-all flex items-center gap-1 ${addressMode === 'gps' ? 'bg-white text-primary shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                >
+                  <Navigation size={10} className={isLocating ? "animate-pulse" : ""} /> {isLocating ? 'Locating...' : 'Current Location'}
+                </button>
+                <button 
+                  onClick={() => { setAddressMode('manual'); setShippingAddress(''); setAddressError(''); }}
+                  className={`px-3 py-1.5 text-[9px] uppercase font-bold tracking-widest rounded-sm transition-all ${addressMode === 'manual' ? 'bg-white text-primary shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                >
+                  Type Manually
+                </button>
+              </div>
 
               {addressMode === 'saved' ? (
                 <div className="p-3 bg-gray-50 border border-border text-[11px] text-gray-700 leading-relaxed font-medium rounded-sm">
@@ -222,10 +269,11 @@ const CartDrawer = ({ isOpen, onClose }) => {
               ) : (
                 <textarea 
                   rows={2}
-                  value={shippingAddress}
+                  value={shippingAddress === 'Locating...' ? '' : shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
-                  className={`text-xs border p-3 outline-none rounded-sm resize-none transition-colors ${addressError ? 'border-red-500 bg-red-50/50' : 'border-border focus:border-primary'}`}
-                  placeholder="Street, City, ZIP, Country..."
+                  disabled={isLocating}
+                  className={`text-xs border p-3 outline-none rounded-sm resize-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${addressError ? 'border-red-500 bg-red-50/50' : 'border-border focus:border-primary'}`}
+                  placeholder={isLocating ? "Waiting for GPS data..." : "123 Street, City, ZIP, Country..."}
                 />
               )}
             </div>

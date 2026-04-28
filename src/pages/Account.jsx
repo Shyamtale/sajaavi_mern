@@ -95,7 +95,8 @@ const Account = () => {
       (error) => {
         setIsLocating(false);
         setLocationError('Please allow location permissions in your browser.');
-      }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   };
 
