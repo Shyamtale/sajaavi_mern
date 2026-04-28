@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useProducts } from '../context/ProductContext';
 import ProductCard from '../components/product/ProductCard';
-import { Package, MapPin, Heart, User as UserIcon, LogOut, CheckCircle } from 'lucide-react';
+import { Package, MapPin, Heart, User as UserIcon, LogOut, CheckCircle, Navigation, AlertCircle } from 'lucide-react';
 
 const Account = () => {
   const { user, logout, updateProfile } = useAuth();
@@ -21,6 +21,9 @@ const Account = () => {
   const [nameInput, setNameInput] = useState(user?.name || '');
   const [isUpdating, setIsUpdating] = useState(false);
   const [submitMsg, setSubmitMsg] = useState('');
+  
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState('');
 
   if (!user) {
     navigate('/login');
@@ -60,6 +63,40 @@ const Account = () => {
     } finally {
       setIsUpdating(false);
     }
+  };
+
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by your browser.');
+      return;
+    }
+
+    setIsLocating(true);
+    setLocationError('');
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          const data = await response.json();
+          
+          if (data && data.display_name) {
+            setAddressInput(data.display_name);
+          } else {
+            setLocationError('Could not resolve address from coordinates.');
+          }
+        } catch (error) {
+          setLocationError('Error contacting location service.');
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (error) => {
+        setIsLocating(false);
+        setLocationError('Please allow location permissions in your browser.');
+      }
+    );
   };
 
   const wishlistProducts = products.filter(p => wishlist.includes(p.id));
@@ -176,7 +213,22 @@ const Account = () => {
                   </div>
                 )}
                 <div>
-                  <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Primary Shipping Address</label>
+                  <div className="flex justify-between items-end mb-2">
+                    <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500">Primary Shipping Address</label>
+                    <button 
+                      type="button" 
+                      onClick={handleGetLocation} 
+                      disabled={isLocating}
+                      className="flex items-center gap-1 text-[10px] font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-500 transition-colors disabled:opacity-50"
+                    >
+                      <Navigation size={12} className={isLocating ? "animate-pulse" : ""} /> {isLocating ? 'Locating...' : 'Use Current Location'}
+                    </button>
+                  </div>
+                  {locationError && (
+                    <div className="mb-2 text-error text-[10px] font-headline tracking-widest flex items-center gap-1">
+                      <AlertCircle size={12} /> <span className="lowercase">{locationError}</span>
+                    </div>
+                  )}
                   <textarea 
                     rows={3} 
                     value={addressInput} 
