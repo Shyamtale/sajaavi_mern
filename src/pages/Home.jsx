@@ -150,21 +150,14 @@ const Home = () => {
             </a>
             
             {/* Reel Video */}
-            <div className="w-full max-w-[280px] lg:max-w-full aspect-[9/16] bg-gray-100 relative group cursor-pointer overflow-hidden shadow-xl rounded-sm mx-auto lg:mx-0">
-              {/* Using a placeholder jewelry-like video from Pexels for the Reel effect */}
-              <video 
-                src="https://videos.pexels.com/video-files/3752531/3752531-uhd_1440_2560_30fps.mp4" 
-                autoPlay loop muted playsInline 
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s] ease-out" 
-              />
-              <div className="absolute top-4 right-4 bg-black/30 backdrop-blur-md p-2.5 rounded-full text-white">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M5 3L19 12L5 21V3Z"/></svg>
-              </div>
-              <div className="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-black/80 to-transparent"></div>
-              <div className="absolute bottom-6 left-6 right-6 text-white text-left">
-                <p className="font-headline text-xs font-bold uppercase tracking-widest drop-shadow-md mb-2">New Collection Drop</p>
-                <p className="text-[10px] font-light opacity-90 line-clamp-2">Experience the elegance of our latest handcrafted pieces. Link in bio to shop. ✨</p>
-              </div>
+            <div className="w-full max-w-[280px] lg:max-w-full aspect-[9/16] bg-gray-100 relative overflow-hidden shadow-xl rounded-sm mx-auto lg:mx-0">
+              <iframe
+                src="https://www.instagram.com/p/DW_jcY_Dfyc/embed"
+                className="w-full h-full border-0"
+                scrolling="no"
+                allowFullScreen
+                title="Saajaviii Instagram Reel"
+              ></iframe>
             </div>
           </div>
 
