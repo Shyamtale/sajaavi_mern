@@ -28,7 +28,9 @@ const Register = () => {
 
   React.useEffect(() => {
     const initGoogleSignIn = () => {
-      if (window.google && window.google.accounts) {
+        if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+          console.error("❌ VITE_GOOGLE_CLIENT_ID is undefined on the client! Please restart your terminal command (npm run dev) and refresh your browser.");
+        }
         window.google.accounts.id.initialize({
           client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
           callback: handleGoogleLoginSuccess,
@@ -44,7 +46,6 @@ const Register = () => {
             shape: 'rectangular',
           }
         );
-      }
     };
 
     const checkGoogleInterval = setInterval(() => {
