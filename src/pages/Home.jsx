@@ -2,7 +2,173 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import ProductCard from '../components/product/ProductCard';
 import { useProducts } from '../context/ProductContext';
-import { ArrowRight, Truck, RefreshCcw, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, Truck, RefreshCcw, ShieldCheck, Star, Heart, MessageCircle, Send, Bookmark, Volume2, VolumeX, Music } from 'lucide-react';
+import saajaviiiReel from '../assets/saajaviii_reel.mp4';
+
+const InstagramReel = () => {
+  const [isPlaying, setIsPlaying] = React.useState(true);
+  const [isMuted, setIsMuted] = React.useState(true);
+  const [isLiked, setIsLiked] = React.useState(false);
+  const [isSaved, setIsSaved] = React.useState(false);
+  const [likesCount, setLikesCount] = React.useState(124);
+  const videoRef = React.useRef(null);
+
+  const togglePlay = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play().catch(err => console.log(err));
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const toggleMute = (e) => {
+    e.stopPropagation();
+    if (videoRef.current) {
+      videoRef.current.muted = !isMuted;
+      setIsMuted(!isMuted);
+    }
+  };
+
+  const handleLike = (e) => {
+    e.stopPropagation();
+    setIsLiked(!isLiked);
+    setLikesCount(prev => isLiked ? prev - 1 : prev + 1);
+  };
+
+  const handleSave = (e) => {
+    e.stopPropagation();
+    setIsSaved(!isSaved);
+  };
+
+  return (
+    <div className="w-full max-w-[280px] aspect-[9/16] bg-black relative rounded-sm overflow-hidden shadow-2xl mx-auto lg:mx-0 group border border-border/10">
+      {/* Video Element */}
+      <video
+        ref={videoRef}
+        src={saajaviiiReel}
+        autoPlay
+        loop
+        muted={isMuted}
+        playsInline
+        onClick={togglePlay}
+        className="w-full h-full object-cover cursor-pointer"
+      />
+
+      {/* Top Header Overlay */}
+      <div className="absolute top-0 left-0 right-0 p-3 bg-gradient-to-b from-black/60 to-transparent flex items-center justify-between text-white pointer-events-none z-10">
+        <div className="flex items-center gap-1.5">
+          {/* Circular Avatar */}
+          <div className="w-6 h-6 rounded-full border border-white/20 bg-amber-950 flex items-center justify-center font-headline text-[9px] font-bold text-white overflow-hidden">
+            <span>S</span>
+          </div>
+          <div className="flex flex-col text-left">
+            <span className="font-headline text-[10px] font-bold tracking-wider leading-none">saajaviii</span>
+            <span className="text-[7px] opacity-80 mt-0.5 tracking-wide line-clamp-1">Adharsh Arjun · Violin</span>
+          </div>
+        </div>
+        <a 
+          href="https://instagram.com/saajaviii" 
+          target="_blank" 
+          rel="noreferrer" 
+          className="pointer-events-auto px-2.5 py-0.5 bg-white/20 hover:bg-white/35 active:scale-95 transition-all rounded-full text-[8px] font-headline uppercase font-bold tracking-widest backdrop-blur-md"
+        >
+          View profile
+        </a>
+      </div>
+
+      {/* Center Play/Pause Indicator */}
+      {!isPlaying && (
+        <div 
+          onClick={togglePlay} 
+          className="absolute inset-0 flex items-center justify-center bg-black/25 cursor-pointer z-10"
+        >
+          <div className="p-3 rounded-full bg-black/40 backdrop-blur-sm text-white scale-110">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5V19L19 12L8 5Z"/>
+            </svg>
+          </div>
+        </div>
+      )}
+
+      {/* Mute Button Overlay */}
+      <button 
+        onClick={toggleMute}
+        className="absolute bottom-16 right-3 p-1.5 rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 transition-colors z-10"
+      >
+        {isMuted ? (
+          <VolumeX size={12} />
+        ) : (
+          <Volume2 size={12} />
+        )}
+      </button>
+
+      {/* Bottom info and metadata overlay */}
+      <div className="absolute bottom-12 left-0 right-0 pb-3 pt-6 px-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent text-white pointer-events-none text-left z-10">
+        <div className="flex items-center gap-1 text-[8px] opacity-95 tracking-wide mb-0.5">
+          <Music size={8} />
+          <span className="truncate max-w-[150px]">Adharsh Arjun · Kanmani Anbodu</span>
+        </div>
+        <p className="text-[9px] font-light opacity-90 line-clamp-1">
+          Uniquely Crafted, Authentically Yours ✨
+        </p>
+      </div>
+
+      {/* Interaction Icons bar at the bottom */}
+      <div className="absolute bottom-0 left-0 right-0 py-2.5 px-3.5 bg-black/95 flex items-center justify-between border-t border-white/10 text-white z-10">
+        <div className="flex items-center gap-3.5">
+          <button 
+            onClick={handleLike} 
+            className="hover:scale-105 active:scale-95 transition-all text-white flex items-center gap-1"
+            aria-label="Like post"
+          >
+            <Heart 
+              size={16} 
+              fill={isLiked ? "#FF3040" : "none"} 
+              stroke={isLiked ? "#FF3040" : "currentColor"} 
+              className={isLiked ? "scale-105 transition-transform" : ""}
+            />
+            <span className="text-[8px] font-mono text-gray-400">{likesCount}</span>
+          </button>
+          
+          <a 
+            href="https://instagram.com/saajaviii" 
+            target="_blank" 
+            rel="noreferrer" 
+            className="hover:scale-105 active:scale-95 transition-all text-white"
+            aria-label="Comment on post"
+          >
+            <MessageCircle size={16} />
+          </a>
+          
+          <a 
+            href="https://www.instagram.com/p/DW_jcY_Dfyc/" 
+            target="_blank" 
+            rel="noreferrer" 
+            className="hover:scale-105 active:scale-95 transition-all text-white"
+            aria-label="Share post"
+          >
+            <Send size={16} />
+          </a>
+        </div>
+        
+        <button 
+          onClick={handleSave} 
+          className="hover:scale-105 active:scale-95 transition-all text-white"
+          aria-label="Save post"
+        >
+          <Bookmark 
+            size={16} 
+            fill={isSaved ? "white" : "none"} 
+            stroke="currentColor" 
+          />
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const Home = () => {
   const { products, loading } = useProducts();
@@ -150,15 +316,7 @@ const Home = () => {
             </a>
             
             {/* Reel Video */}
-            <div className="w-full max-w-[280px] lg:max-w-full aspect-[9/16] bg-gray-100 relative overflow-hidden shadow-xl rounded-sm mx-auto lg:mx-0">
-              <iframe
-                src="https://www.instagram.com/p/DW_jcY_Dfyc/embed"
-                className="w-full h-full border-0"
-                scrolling="no"
-                allowFullScreen
-                title="Saajaviii Instagram Reel"
-              ></iframe>
-            </div>
+            <InstagramReel />
           </div>
 
           {/* Static Image Grid */}
