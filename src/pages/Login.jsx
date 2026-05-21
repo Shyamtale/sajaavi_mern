@@ -9,8 +9,52 @@ const Login = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+
+  const handleGoogleLoginSuccess = async (response) => {
+    setIsLoading(true);
+    setErrorMsg('');
+    try {
+      await loginWithGoogle(response.credential);
+      navigate('/account');
+    } catch (err) {
+      setErrorMsg(err.message || 'Google Sign-In failed');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    const initGoogleSignIn = () => {
+      if (window.google && window.google.accounts) {
+        window.google.accounts.id.initialize({
+          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+          callback: handleGoogleLoginSuccess,
+        });
+
+        window.google.accounts.id.renderButton(
+          document.getElementById('google-signin-btn'),
+          { 
+            theme: 'outline', 
+            size: 'large', 
+            width: '382', // Match input box width style
+            text: 'signin_with',
+            shape: 'rectangular',
+          }
+        );
+      }
+    };
+
+    const checkGoogleInterval = setInterval(() => {
+      if (window.google && window.google.accounts) {
+        initGoogleSignIn();
+        clearInterval(checkGoogleInterval);
+      }
+    }, 100);
+
+    return () => clearInterval(checkGoogleInterval);
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -66,6 +110,19 @@ const Login = () => {
             {isLoading ? <Loader2 size={16} className="animate-spin" /> : 'Sign In'}
           </button>
         </form>
+
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-border/60"></span>
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-white px-3 text-gray-400 font-headline font-bold tracking-widest text-[9px]">Or Login With</span>
+          </div>
+        </div>
+
+        <div className="w-full flex justify-center">
+          <div id="google-signin-btn"></div>
+        </div>
         
         <div className="mt-8 text-center">
           <p className="text-sm text-gray-500">

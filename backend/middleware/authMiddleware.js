@@ -13,7 +13,16 @@ const protect = async (req, res, next) => {
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'saajaviii_secret_jwt_key_2026');
 
       // Mount user identity securely onto the active Request stream (dropping the password for safety)
-      req.user = await User.findById(decoded.id).select('-password');
+      const user = await User.findById(decoded.id).select('-password');
+      if (user) {
+        const adminEmails = ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'];
+        const isCurrentAdmin = adminEmails.includes(user.email.toLowerCase());
+        if (user.isAdmin !== isCurrentAdmin) {
+          user.isAdmin = isCurrentAdmin;
+          await user.save();
+        }
+        req.user = user;
+      }
       next();
     } catch (error) {
       console.error(error);

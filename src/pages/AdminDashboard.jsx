@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Package, Users, DollarSign, Activity, Settings, Plus, LayoutDashboard, ShoppingBag, CheckCircle, AlertCircle, Edit, Trash2, UploadCloud, X, Crop, Search } from 'lucide-react';
 import Button from '../components/ui/Button';
 import { useProducts } from '../context/ProductContext';
@@ -13,6 +14,21 @@ const AdminDashboard = () => {
 
   const { products, refetch, loading } = useProducts();
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  // Enforce whitelist check immediately on mount and auth state update
+  useEffect(() => {
+    const adminEmails = ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'];
+    const hasAccess = user && user.email && adminEmails.includes(user.email.toLowerCase());
+    
+    const token = localStorage.getItem('saajaviii_jwt');
+    if (!token && !user) {
+      navigate('/login');
+    } else if (user && !hasAccess) {
+      navigate('/');
+    }
+  }, [user, navigate]);
+
   const sidebarNav = ['Overview', 'Products', 'Orders', 'Customers', 'Settings'];
 
   const [formData, setFormData] = useState({

@@ -58,6 +58,20 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const loginWithGoogle = async (googleToken) => {
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/google-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: googleToken })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Google Sign-In failed');
+    
+    localStorage.setItem('saajaviii_jwt', data.token);
+    setUser(data);
+    return data;
+  };
+
   const logout = () => {
     localStorage.removeItem('saajaviii_jwt');
     setUser(null);
@@ -80,7 +94,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, loginWithGoogle }}>
       {children}
     </AuthContext.Provider>
   );

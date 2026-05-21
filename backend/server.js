@@ -1,7 +1,9 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+
+console.log('Loaded Google Client ID:', process.env.GOOGLE_CLIENT_ID ? '✅ Loaded' : '❌ NOT Loaded');
 
 const productRoutes = require('./routes/productRoutes');
 const orderRoutes = require('./routes/orderRoutes');

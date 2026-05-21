@@ -1,6 +1,11 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const { OAuth2Client } = require('google-auth-library');
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+const adminEmails = ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'];
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET || 'saajaviii_secret_jwt_key_2026', {
@@ -22,9 +27,8 @@ const registerUser = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Bootstrap Admin: If this is the very first user in the database, make them an admin
-    const userCount = await User.countDocuments({});
-    const isAdmin = userCount === 0;
+    // Enforce admin flag based strictly on whitelist emails
+    const isAdmin = adminEmails.includes(email.toLowerCase());
 
     // Save strictly the scrambled version to MongoDB
     const user = await User.create({ name, email, password: hashedPassword, isAdmin });
@@ -51,6 +55,13 @@ const loginUser = async (req, res) => {
 
     // Ensure user exists, and use bcrypt to cryptographically verify string input matches hash
     if (user && (await bcrypt.compare(password, user.password))) {
+      // Dynamic sync of admin flag based on email whitelist
+      const isAdmin = adminEmails.includes(user.email.toLowerCase());
+      if (user.isAdmin !== isAdmin) {
+        user.isAdmin = isAdmin;
+        await user.save();
+      }
+
       res.json({
         _id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin,
         address: user.address, phone: user.phone,
@@ -82,6 +93,12 @@ const updateProfile = async (req, res) => {
       user.address = req.body.address || user.address;
       user.phone = req.body.phone || user.phone;
       
+      // Dynamic sync of admin flag during profile updates
+      const isAdmin = adminEmails.includes(user.email.toLowerCase());
+      if (user.isAdmin !== isAdmin) {
+        user.isAdmin = isAdmin;
+      }
+      
       const updatedUser = await user.save();
       
       res.json({
@@ -110,4 +127,77 @@ const getAllUsers = async (req, res) => {
   }
 };
 
-module.exports = { registerUser, loginUser, getMe, updateProfile, getAllUsers };
+const googleLogin = async (req, res) => {
+  try {
+    const { token } = req.body;
+    if (!token) {
+      return res.status(400).json({ message: 'Google ID token is required.' });
+    }
+
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      console.error('GOOGLE_CLIENT_ID is not set in environment variables');
+      return res.status(500).json({ message: 'Google Authentication is currently misconfigured on the server.' });
+    }
+
+    // Verify the Google token
+    const ticket = await googleClient.verifyIdToken({
+      idToken: token,
+      audience: clientId,
+    });
+    const payload = ticket.getPayload();
+
+    if (!payload || !payload.email) {
+      return res.status(400).json({ message: 'Invalid token payload.' });
+    }
+
+    const { email, name, sub: googleId } = payload;
+    const isAdmin = adminEmails.includes(email.toLowerCase());
+
+    // Search for existing user by email
+    let user = await User.findOne({ email });
+
+    if (user) {
+      // If user exists but doesn't have googleId linked, link it now
+      let modified = false;
+      if (!user.googleId) {
+        user.googleId = googleId;
+        user.authProvider = 'google';
+        modified = true;
+      }
+      if (user.isAdmin !== isAdmin) {
+        user.isAdmin = isAdmin;
+        modified = true;
+      }
+      if (modified) {
+        await user.save();
+      }
+    } else {
+      // Create new user if not exists
+      user = await User.create({
+        name,
+        email,
+        googleId,
+        authProvider: 'google',
+        isAdmin,
+      });
+    }
+
+    // Generate local JWT token
+    res.json({
+      _id: user.id,
+      name: user.name,
+      email: user.email,
+      isAdmin: user.isAdmin,
+      address: user.address,
+      phone: user.phone,
+      token: generateToken(user._id),
+    });
+  } catch (error) {
+    console.error('Google Auth Error:', error);
+    res.status(400).json({ message: 'Google Authentication failed: ' + error.message });
+  }
+};
+
+module.exports = { registerUser, loginUser, getMe, updateProfile, getAllUsers, googleLogin };
+

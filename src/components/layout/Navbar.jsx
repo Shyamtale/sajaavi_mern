@@ -84,8 +84,11 @@ const Navbar = () => {
             >
               <Menu size={24} strokeWidth={1.5} />
             </button>
-            <nav className="hidden md:flex gap-8 md:ml-2">
+            <nav className="hidden md:flex gap-8 md:ml-2 items-center">
               <Link to="/" className="text-xl font-headline font-extrabold tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">Saajaviii</Link>
+              {user && user.email && ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'].includes(user.email.toLowerCase()) && (
+                <Link to="/admin" className="font-headline text-[10px] font-bold uppercase tracking-widest text-primary border border-primary/20 px-3 py-1.5 rounded-sm bg-primary/5 hover:bg-primary hover:text-white transition-all ml-4">Dashboard</Link>
+              )}
             </nav>
           </div>
 
@@ -143,6 +146,15 @@ const Navbar = () => {
           </div>
 
           <nav className="flex flex-col gap-6 mb-12">
+            {user && user.email && ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'].includes(user.email.toLowerCase()) && (
+              <Link 
+                to="/admin" 
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="font-headline text-sm font-bold uppercase tracking-[0.2em] text-primary hover:opacity-70 transition-colors border-b border-gray-100 pb-2"
+              >
+                Dashboard
+              </Link>
+            )}
             {menuLinks.map((link) => (
               <Link 
                 key={link.name} 
