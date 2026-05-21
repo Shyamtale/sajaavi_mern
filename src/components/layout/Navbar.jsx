@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
  import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Menu, ShoppingBag, X, Search, User } from 'lucide-react';
+import { Menu, ShoppingBag, X, Search, User, LayoutDashboard } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useProducts } from '../../context/ProductContext';
@@ -86,9 +86,6 @@ const Navbar = () => {
             </button>
             <nav className="hidden md:flex gap-8 md:ml-2 items-center">
               <Link to="/" className="text-xl font-headline font-extrabold tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">Saajaviii</Link>
-              {user && user.email && ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'].includes(user.email.toLowerCase()) && (
-                <Link to="/admin" className="font-headline text-[10px] font-bold uppercase tracking-widest text-primary border border-primary/20 px-3 py-1.5 rounded-sm bg-primary/5 hover:bg-primary hover:text-white transition-all ml-4">Dashboard</Link>
-              )}
             </nav>
           </div>
 
@@ -111,6 +108,12 @@ const Navbar = () => {
                 <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">Sign In</span>
               )}
             </Link>
+            {user && user.email && ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'].includes(user.email.toLowerCase()) && (
+              <Link to="/admin" className="hidden md:flex p-2 hover:opacity-70 transition-opacity items-center gap-2" title="Admin Dashboard">
+                <LayoutDashboard size={22} strokeWidth={1.5} />
+                <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">Dashboard</span>
+              </Link>
+            )}
             <button 
               className="hidden md:block relative p-2 hover:opacity-70 transition-opacity"
               onClick={() => dispatch({ type: 'TOGGLE_CART' })}
