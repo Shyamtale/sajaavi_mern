@@ -1,11 +1,13 @@
+'use client';
+
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { Package, Users, DollarSign, Activity, Settings, Plus, LayoutDashboard, ShoppingBag, CheckCircle, AlertCircle, Edit, Trash2, UploadCloud, X, Crop, Search } from 'lucide-react';
-import Button from '../components/ui/Button';
-import { useProducts } from '../context/ProductContext';
-import { useAuth } from '../context/AuthContext';
+import Button from '../../src/components/ui/Button';
+import { useProducts } from '../../src/context/ProductContext';
+import { useAuth } from '../../src/context/AuthContext';
 import Cropper from 'react-easy-crop';
-import getCroppedImg from '../utils/cropImage';
+import getCroppedImg from '../../src/utils/cropImage';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('Products'); // Switched default to Products to see immediately
@@ -14,7 +16,7 @@ const AdminDashboard = () => {
 
   const { products, refetch, loading } = useProducts();
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   // Enforce whitelist check immediately on mount and auth state update
   useEffect(() => {
@@ -23,11 +25,11 @@ const AdminDashboard = () => {
     
     const token = localStorage.getItem('saajaviii_jwt');
     if (!token && !user) {
-      navigate('/login');
+      router.push('/login');
     } else if (user && !hasAccess) {
-      navigate('/');
+      router.push('/');
     }
-  }, [user, navigate]);
+  }, [user, router]);
 
   const sidebarNav = ['Overview', 'Products', 'Orders', 'Customers', 'Settings'];
 
@@ -55,7 +57,7 @@ const AdminDashboard = () => {
   const fetchOrders = async () => {
     try {
       setOrdersLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders`, {
         headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` }
       });
       if (response.ok) {
@@ -72,7 +74,7 @@ const AdminDashboard = () => {
   const fetchCustomers = async () => {
     try {
       setCustomersLoading(true);
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/users`); // I will need to create this endpoint
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/users`); // I will need to create this endpoint
       if (res.ok) {
         const data = await res.json();
         setCustomers(data);
@@ -95,7 +97,7 @@ const AdminDashboard = () => {
 
   const handleUpdateOrderStatus = async (id, status) => {
     try {
-      await fetch(`${import.meta.env.VITE_API_URL}/api/orders/${id}/status`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/${id}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -126,7 +128,7 @@ const AdminDashboard = () => {
   const handleDeleteClick = async (id) => {
     if (!window.confirm("Are you confident you want to permanently delete this product from MongoDB?")) return;
     try {
-      await fetch(`${import.meta.env.VITE_API_URL}/api/products/${id}`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` }
       });
@@ -166,7 +168,7 @@ const AdminDashboard = () => {
       const imgData = new FormData();
       imgData.append('image', file);
 
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/upload`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/upload`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` },
         body: imgData,
@@ -200,7 +202,7 @@ const AdminDashboard = () => {
         isNewProduct: formData.isNewProduct
       };
 
-      const url = editId ? `${import.meta.env.VITE_API_URL}/api/products/${editId}` : `${import.meta.env.VITE_API_URL}/api/products`;
+      const url = editId ? `${process.env.NEXT_PUBLIC_API_URL}/api/products/${editId}` : `${process.env.NEXT_PUBLIC_API_URL}/api/products`;
       const method = editId ? 'PUT' : 'POST';
 
       console.log(`DEBUG: Sending ${method} request to URL: ${url}`);
@@ -231,8 +233,6 @@ const AdminDashboard = () => {
       setSubmitStatus({ status: 'error', message: err.message });
     }
   };
-
-
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row pt-[72px]">
@@ -310,7 +310,9 @@ const AdminDashboard = () => {
               <Button size="sm" variant="outline" onClick={() => setActiveTab('Orders')} className="w-full md:w-auto">View Full Order Registry</Button>
             </div>
           </div>
-        )}        {/* PRODUCTS TAB (LIST & ADD/EDIT) */}
+        )}
+
+        {/* PRODUCTS TAB (LIST & ADD/EDIT) */}
         {activeTab === 'Products' && (
           <div className="animate-fade-in">
             {isAddingProduct ? (
@@ -498,7 +500,7 @@ const AdminDashboard = () => {
                               {order.products.map((item, idx) => (
                                 <div key={idx} className="flex items-center gap-3">
                                   <div className="w-10 h-10 rounded-sm border border-gray-100 bg-gray-50 flex-shrink-0 overflow-hidden">
-                                    {item.productId?.image && <img src={item.productId.image.startsWith('http') ? item.productId.image : (item.productId.image.startsWith('/images') ? item.productId.image : `${import.meta.env.VITE_API_URL}${item.productId.image}`)} alt="product" className="w-full h-full object-cover" />}
+                                    {item.productId?.image && <img src={item.productId.image.startsWith('http') ? item.productId.image : (item.productId.image.startsWith('/images') ? item.productId.image : `${process.env.NEXT_PUBLIC_API_URL}${item.productId.image}`)} alt="product" className="w-full h-full object-cover" />}
                                   </div>
                                   <div className="flex flex-col">
                                     <span className="text-[10px] font-bold font-headline uppercase truncate max-w-[150px]">{item.productId?.name || 'Deleted Product'}</span>
@@ -520,9 +522,9 @@ const AdminDashboard = () => {
                           </td>
                           <td className="py-4 px-6">
                             <select
-                              value={order.status}
-                              onChange={(e) => handleUpdateOrderStatus(order._id, e.target.value)}
-                              className="text-xs border border-gray-200 p-1 outline-none font-bold text-gray-600"
+                               value={order.status}
+                               onChange={(e) => handleUpdateOrderStatus(order._id, e.target.value)}
+                               className="text-xs border border-gray-200 p-1 outline-none font-bold text-gray-600"
                             >
                               <option value="Processing">Processing</option>
                               <option value="Shipped">Shipped</option>

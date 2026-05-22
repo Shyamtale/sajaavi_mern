@@ -1,41 +1,54 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useWishlist } from '../context/WishlistContext';
-import { useProducts } from '../context/ProductContext';
-import ProductCard from '../components/product/ProductCard';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../src/context/AuthContext';
+import { useWishlist } from '../../src/context/WishlistContext';
+import { useProducts } from '../../src/context/ProductContext';
+import ProductCard from '../../src/components/product/ProductCard';
 import { Package, MapPin, Heart, User as UserIcon, LogOut, CheckCircle, Navigation, AlertCircle } from 'lucide-react';
 
 const Account = () => {
-  const { user, logout, updateProfile } = useAuth();
+  const { user, loading: authLoading, logout, updateProfile } = useAuth();
   const { products } = useProducts();
   const { wishlist } = useWishlist();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState('orders');
   
   const [myOrders, setMyOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
 
-  const [addressInput, setAddressInput] = useState(user?.address || '');
-  const [phoneInput, setPhoneInput] = useState(user?.phone || '');
-  const [nameInput, setNameInput] = useState(user?.name || '');
+  const [addressInput, setAddressInput] = useState('');
+  const [phoneInput, setPhoneInput] = useState('');
+  const [nameInput, setNameInput] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [submitMsg, setSubmitMsg] = useState('');
   
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
 
-  if (!user) {
-    navigate('/login');
-    return null;
-  }
+  // Synchronize inputs when user data resolves
+  useEffect(() => {
+    if (user) {
+      setAddressInput(user.address || '');
+      setPhoneInput(user.phone || '');
+      setNameInput(user.name || '');
+    }
+  }, [user]);
+
+  // Auth Protection Gate
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     if (activeTab === 'orders' && user?.email) {
       const fetchMyOrders = async () => {
         try {
           setOrdersLoading(true);
-          const res = await fetch(`${import.meta.env.VITE_API_URL}/api/orders/my-orders/${user.email}`);
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/my-orders/${user.email}`);
           if (res.ok) {
             const data = await res.json();
             setMyOrders(data);
@@ -49,6 +62,16 @@ const Account = () => {
       fetchMyOrders();
     }
   }, [activeTab, user]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen pt-32 pb-24 flex items-center justify-center bg-background px-6">
+        <div className="font-headline tracking-widest uppercase text-gray-500 text-sm">Verifying Session...</div>
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
@@ -104,7 +127,7 @@ const Account = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    router.push('/login');
   };
 
   return (

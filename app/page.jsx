@@ -1,9 +1,10 @@
+'use client';
+
 import React from 'react';
-import { Link } from 'react-router-dom';
-import ProductCard from '../components/product/ProductCard';
-import { useProducts } from '../context/ProductContext';
+import Link from 'next/link';
+import ProductCard from '../src/components/product/ProductCard';
+import { useProducts } from '../src/context/ProductContext';
 import { ArrowRight, Truck, RefreshCcw, ShieldCheck, Star, Heart, MessageCircle, Send, Bookmark, Volume2, VolumeX, Music } from 'lucide-react';
-import saajaviiiReel from '../assets/saajaviii_reel.mp4';
 
 const InstagramReel = () => {
   const [isPlaying, setIsPlaying] = React.useState(true);
@@ -48,7 +49,7 @@ const InstagramReel = () => {
       {/* Video Element */}
       <video
         ref={videoRef}
-        src={saajaviiiReel}
+        src="/saajaviii_reel.mp4"
         autoPlay
         loop
         muted={isMuted}
@@ -192,7 +193,7 @@ const Home = () => {
           <h2 className="font-headline font-extrabold text-5xl md:text-7xl lg:text-8xl tracking-tight uppercase leading-[0.9] mb-8 animate-slide-up" style={{ animationDelay: '0.2s'}}>
             Radiant <br /> Elegance
           </h2>
-          <Link to="/shop" className="inline-flex items-center justify-center font-headline font-bold tracking-[0.1em] text-xs uppercase transition-all duration-300 active:scale-[0.98] py-4 px-8 bg-white text-primary hover:bg-white/90 animate-slide-up" style={{ animationDelay: '0.3s'}}>
+          <Link href="/shop" className="inline-flex items-center justify-center font-headline font-bold tracking-[0.1em] text-xs uppercase transition-all duration-300 active:scale-[0.98] py-4 px-8 bg-white text-primary hover:bg-white/90 animate-slide-up" style={{ animationDelay: '0.3s'}}>
             Shop the Collection
           </Link>
         </div>
@@ -214,7 +215,7 @@ const Home = () => {
             <span className="font-headline tracking-widest text-[10px] text-gray-500 uppercase mb-2 block">Collections</span>
             <h2 className="font-headline text-xl md:text-3xl font-extrabold tracking-[0.15em] uppercase">Explore Shop</h2>
           </div>
-          <Link to="/shop" className="text-xs font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-500 transition-colors mt-4 md:mt-0 underline underline-offset-[6px]">
+          <Link href="/shop" className="text-xs font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-500 transition-colors mt-4 md:mt-0 underline underline-offset-[6px]">
             View All
           </Link>
         </div>
@@ -225,7 +226,7 @@ const Home = () => {
             { name: "Earrings", image: "/images/image3.png" },
             { name: "Sets", image: "/images/image4.png" }
           ].map((cat, idx) => (
-            <Link to="/shop" key={idx} className="group relative aspect-[4/5] bg-gray-100 overflow-hidden rounded-sm block animate-fade-in" style={{ animationDelay: `${idx * 0.1}s` }}>
+            <Link href="/shop" key={idx} className="group relative aspect-[4/5] bg-gray-100 overflow-hidden rounded-sm block animate-fade-in" style={{ animationDelay: `${idx * 0.1}s` }}>
               <img src={cat.image} alt={cat.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.5s] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-110" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
               <div className="absolute bottom-8 left-8 flex w-[calc(100%-4rem)] items-center justify-between text-white border-b border-transparent group-hover:border-white/30 pb-2 transition-all">
@@ -244,7 +245,7 @@ const Home = () => {
             <span className="font-headline tracking-widest text-[10px] text-gray-500 uppercase mb-2 block">Curated</span>
             <h2 className="font-headline text-xl md:text-3xl font-extrabold tracking-[0.15em] uppercase">New Arrivals</h2>
           </div>
-          <Link to="/shop" className="text-xs font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-500 transition-colors mt-4 md:mt-0 underline underline-offset-[6px]">
+          <Link href="/shop" className="text-xs font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-500 transition-colors mt-4 md:mt-0 underline underline-offset-[6px]">
             View All
           </Link>
         </div>
@@ -287,7 +288,7 @@ const Home = () => {
               Each piece in our collection is meticulously handcrafted using premium metals and ethically sourced stones. Designed to be stacked, layered, and worn every single day without losing their luster.
             </p>
             <div className="pt-4">
-              <Link to="/shop" className="inline-flex items-center justify-center font-headline font-bold tracking-[0.1em] text-xs uppercase transition-all duration-300 py-4 px-8 border border-border text-primary hover:bg-gray-50 active:scale-[0.98]">
+              <Link href="/shop" className="inline-flex items-center justify-center font-headline font-bold tracking-[0.1em] text-xs uppercase transition-all duration-300 py-4 px-8 border border-border text-primary hover:bg-gray-50 active:scale-[0.98]">
                 Read Our Story
               </Link>
             </div>

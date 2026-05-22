@@ -1,6 +1,9 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../src/context/AuthContext';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 const Login = () => {
@@ -10,14 +13,14 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   
   const { login, loginWithGoogle } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleGoogleLoginSuccess = async (response) => {
     setIsLoading(true);
     setErrorMsg('');
     try {
       await loginWithGoogle(response.credential);
-      navigate('/account');
+      router.push('/account');
     } catch (err) {
       setErrorMsg(err.message || 'Google Sign-In failed');
     } finally {
@@ -27,11 +30,11 @@ const Login = () => {
 
   React.useEffect(() => {
     const initGoogleSignIn = () => {
-        if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
-          console.error("❌ VITE_GOOGLE_CLIENT_ID is undefined on the client! Please restart your terminal command (npm run dev) and refresh your browser.");
+        if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
+          console.error("❌ NEXT_PUBLIC_GOOGLE_CLIENT_ID is undefined on the client!");
         }
         window.google.accounts.id.initialize({
-          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
           callback: handleGoogleLoginSuccess,
         });
 
@@ -64,7 +67,7 @@ const Login = () => {
     try {
       if (email && password) {
         await login(email, password);
-        navigate('/account');
+        router.push('/account');
       }
     } catch (err) {
       setErrorMsg(err.message);
@@ -127,7 +130,7 @@ const Login = () => {
         
         <div className="mt-8 text-center">
           <p className="text-sm text-gray-500">
-            Don't have an account? <Link to="/register" className="font-headline font-bold uppercase tracking-widest text-[10px] text-primary hover:opacity-70 underline underline-offset-4 ml-2">Register</Link>
+            Don't have an account? <Link href="/register" className="font-headline font-bold uppercase tracking-widest text-[10px] text-primary hover:opacity-70 underline underline-offset-4 ml-2">Register</Link>
           </p>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 
 const Footer = () => {
   return (
@@ -15,18 +15,18 @@ const Footer = () => {
         <div>
           <h3 className="font-headline font-bold text-xs uppercase tracking-widest mb-6 text-white/50">Shop</h3>
           <ul className="space-y-4 text-sm">
-            <li><Link to="/shop" className="hover:text-white/70 transition-colors">New Arrivals</Link></li>
-            <li><Link to="/shop" className="hover:text-white/70 transition-colors">Best Sellers</Link></li>
-            <li><Link to="/shop" className="hover:text-white/70 transition-colors">Collections</Link></li>
+            <li><Link href="/shop" className="hover:text-white/70 transition-colors">New Arrivals</Link></li>
+            <li><Link href="/shop" className="hover:text-white/70 transition-colors">Best Sellers</Link></li>
+            <li><Link href="/shop" className="hover:text-white/70 transition-colors">Collections</Link></li>
           </ul>
         </div>
         
         <div>
           <h3 className="font-headline font-bold text-xs uppercase tracking-widest mb-6 text-white/50">Support</h3>
           <ul className="space-y-4 text-sm">
-            <li><Link to="#" className="hover:text-white/70 transition-colors">FAQ</Link></li>
-            <li><Link to="#" className="hover:text-white/70 transition-colors">Shipping & Returns</Link></li>
-            <li><Link to="#" className="hover:text-white/70 transition-colors">Contact Us</Link></li>
+            <li><Link href="#" className="hover:text-white/70 transition-colors">FAQ</Link></li>
+            <li><Link href="#" className="hover:text-white/70 transition-colors">Shipping & Returns</Link></li>
+            <li><Link href="#" className="hover:text-white/70 transition-colors">Contact Us</Link></li>
           </ul>
         </div>
       </div>

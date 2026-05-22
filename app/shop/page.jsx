@@ -1,14 +1,28 @@
-import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import ProductCard from '../components/product/ProductCard';
-import { useProducts } from '../context/ProductContext';
+'use client';
 
-const Shop = () => {
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import ProductCard from '../../src/components/product/ProductCard';
+import { useProducts } from '../../src/context/ProductContext';
+
+const ShopContent = () => {
   const { products, loading } = useProducts();
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get('category');
+  
   const [filter, setFilter] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
   const [selectedMaterials, setSelectedMaterials] = useState([]);
+
+  useEffect(() => {
+    if (categoryParam) {
+      setFilter(categoryParam);
+    } else {
+      setFilter('All');
+    }
+  }, [categoryParam]);
 
   const categories = ['All', 'Necklaces', 'Earcuffs', 'Earrings', 'Sets'];
   const materials = ['Gold Plated', 'Gold Finish', 'Silver', 'Standard'];
@@ -46,7 +60,7 @@ const Shop = () => {
     });
 
     return result;
-  }, [filter, sortBy, selectedMaterials]);
+  }, [filter, sortBy, selectedMaterials, products]);
 
   if (loading) return <div className="min-h-screen pt-24 pb-24 flex items-center justify-center font-headline uppercase tracking-widest text-sm text-gray-500">Syncing with Backend Inventory...</div>;
 
@@ -54,7 +68,7 @@ const Shop = () => {
     <div className="min-h-screen pt-24 pb-24 container mx-auto px-6 lg:px-12 relative">
       {/* Desktop Home Button (Absolute to avoid pushing title down) */}
       <Link 
-        to="/" 
+        href="/" 
         className="absolute top-24 left-6 lg:left-12 hidden md:flex items-center text-[10px] font-headline font-bold uppercase tracking-widest text-gray-400 hover:text-primary transition-colors"
       >
         <ArrowLeft size={14} className="mr-2" /> Home
@@ -63,7 +77,7 @@ const Shop = () => {
       <div className="mb-12 md:mb-20 flex flex-col items-center text-center">
         {/* Mobile Home Button */}
         <div className="w-full flex justify-start md:hidden mb-6">
-          <Link to="/" className="flex items-center text-[10px] font-headline font-bold uppercase tracking-widest text-gray-400 hover:text-primary transition-colors">
+          <Link href="/" className="flex items-center text-[10px] font-headline font-bold uppercase tracking-widest text-gray-400 hover:text-primary transition-colors">
             <ArrowLeft size={14} className="mr-2" /> Home
           </Link>
         </div>
@@ -153,4 +167,10 @@ const Shop = () => {
   );
 };
 
-export default Shop;
+export default function Shop() {
+  return (
+    <Suspense fallback={<div className="min-h-screen pt-24 pb-24 flex items-center justify-center font-headline uppercase tracking-widest text-sm text-gray-500">Syncing with Backend Inventory...</div>}>
+      <ShopContent />
+    </Suspense>
+  );
+}

@@ -1,13 +1,15 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useRouter } from 'next/navigation';
 import { ChevronRight, ArrowLeft } from 'lucide-react';
-import { useProducts } from '../context/ProductContext';
-import { useCart } from '../context/CartContext';
-import Button from '../components/ui/Button';
+import { useProducts } from '../../../src/context/ProductContext';
+import { useCart } from '../../../src/context/CartContext';
+import Button from '../../../src/components/ui/Button';
 
 const ProductDetail = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const router = useRouter();
   const { dispatch } = useCart();
   const { getProductById, loading } = useProducts();
   
@@ -15,7 +17,7 @@ const ProductDetail = () => {
   const [selectedSize, setSelectedSize] = useState('');
 
   useEffect(() => {
-    if (!loading) {
+    if (!loading && id) {
       const p = getProductById(id);
       if (p) setProduct(p);
     }
@@ -45,7 +47,7 @@ const ProductDetail = () => {
   return (
     <div className="pt-24 pb-32 animate-fade-in">
       <div className="container mx-auto px-6 lg:px-12 mb-8">
-        <button onClick={() => navigate(-1)} className="flex items-center text-xs font-headline font-bold uppercase tracking-widest text-gray-500 hover:text-primary transition-colors">
+        <button onClick={() => router.back()} className="flex items-center text-xs font-headline font-bold uppercase tracking-widest text-gray-500 hover:text-primary transition-colors">
           <ArrowLeft size={16} className="mr-2" /> Back
         </button>
       </div>

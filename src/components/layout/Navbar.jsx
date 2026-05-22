@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
- import { Link, useNavigate, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X, Search, User, LayoutDashboard } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -15,9 +18,9 @@ const Navbar = () => {
   const { state, dispatch, cartCount } = useCart();
   const { user, logout } = useAuth();
   const { products } = useProducts();
-   const navigate = useNavigate();
-  const location = useLocation();
-  const isHome = location.pathname === '/';
+  const router = useRouter();
+  const pathname = usePathname();
+  const isHome = pathname === '/';
 
   useEffect(() => {
     // Close mobile menu when window is resized to desktop
@@ -55,15 +58,15 @@ const Navbar = () => {
   const handleSearchResultClick = (id) => {
     setIsSearchOpen(false);
     setSearchQuery('');
-    navigate(`/product/${id}`);
+    router.push(`/product/${id}`);
   };
 
   const menuLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Necklaces', path: '/category/necklaces' },
-    { name: 'Rings', path: '/category/rings' },
-    { name: 'Earrings', path: '/category/earrings' },
-    { name: 'Bracelets', path: '/category/bracelets' },
+    { name: 'Necklaces', path: '/shop?category=Necklaces' },
+    { name: 'Earcuffs', path: '/shop?category=Earcuffs' },
+    { name: 'Earrings', path: '/shop?category=Earrings' },
+    { name: 'Sets', path: '/shop?category=Sets' },
   ];
 
   return (
@@ -85,11 +88,11 @@ const Navbar = () => {
               <Menu size={24} strokeWidth={1.5} />
             </button>
             <nav className="hidden md:flex gap-8 md:ml-2 items-center">
-              <Link to="/" className="text-xl font-headline font-extrabold tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">Saajaviii</Link>
+              <Link href="/" className="text-xl font-headline font-extrabold tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">Saajaviii</Link>
             </nav>
           </div>
 
-          <Link to="/" className="md:hidden absolute left-1/2 -translate-x-1/2">
+          <Link href="/" className="md:hidden absolute left-1/2 -translate-x-1/2">
             <h1 className="font-headline font-extrabold text-xl tracking-[0.2em] uppercase">Saajaviii</h1>
           </Link>
 
@@ -100,7 +103,7 @@ const Navbar = () => {
             >
               <Search size={22} strokeWidth={1.5} />
             </button>
-            <Link to={user ? "/account" : "/login"} className="hidden md:flex p-2 hover:opacity-70 transition-opacity items-center gap-2">
+            <Link href={user ? "/account" : "/login"} className="hidden md:flex p-2 hover:opacity-70 transition-opacity items-center gap-2">
               <User size={22} strokeWidth={1.5} />
               {user ? (
                 <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">{user?.name?.split(' ')[0] || 'User'}</span>
@@ -109,7 +112,7 @@ const Navbar = () => {
               )}
             </Link>
             {user && user.email && ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'].includes(user.email.toLowerCase()) && (
-              <Link to="/admin" className="hidden md:flex p-2 hover:opacity-70 transition-opacity items-center gap-2" title="Admin Dashboard">
+              <Link href="/admin" className="hidden md:flex p-2 hover:opacity-70 transition-opacity items-center gap-2" title="Admin Dashboard">
                 <LayoutDashboard size={22} strokeWidth={1.5} />
                 <span className="hidden lg:block font-headline text-[10px] font-bold uppercase tracking-widest">Dashboard</span>
               </Link>
@@ -151,7 +154,7 @@ const Navbar = () => {
           <nav className="flex flex-col gap-6 mb-12">
             {user && user.email && ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'].includes(user.email.toLowerCase()) && (
               <Link 
-                to="/admin" 
+                href="/admin" 
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="font-headline text-sm font-bold uppercase tracking-[0.2em] text-primary hover:opacity-70 transition-colors border-b border-gray-100 pb-2"
               >
@@ -161,7 +164,7 @@ const Navbar = () => {
             {menuLinks.map((link) => (
               <Link 
                 key={link.name} 
-                to={link.path} 
+                href={link.path} 
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="font-headline text-sm font-bold uppercase tracking-[0.2em] text-gray-500 hover:text-primary transition-colors"
               >
@@ -172,7 +175,7 @@ const Navbar = () => {
 
           <div className="mt-auto pt-8 border-t border-gray-100 flex flex-col gap-6">
             <Link 
-              to={user ? "/account" : "/login"} 
+              href={user ? "/account" : "/login"} 
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-4 group"
             >
@@ -211,7 +214,7 @@ const Navbar = () => {
                 onClick={() => {
                   logout();
                   setIsMobileMenuOpen(false);
-                  navigate('/');
+                  router.push('/');
                 }}
                 className="mt-4 text-[10px] font-headline font-bold uppercase tracking-widest text-red-400 hover:text-red-600 transition-colors text-left"
               >
