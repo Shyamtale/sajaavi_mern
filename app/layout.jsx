@@ -35,7 +35,7 @@ export default function RootLayout({ children }) {
         />
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
-          strategy="lazyOnload"
+          strategy="afterInteractive"
         />
       </body>
     </html>
