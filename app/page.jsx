@@ -324,7 +324,7 @@ const Home = () => {
           <div className="w-full lg:w-2/3 grid grid-cols-2 gap-4 md:gap-6 h-fit">
             {[
               "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=1000&auto=format&fit=crop",
-              "https://images.unsplash.com/photo-1599643478514-4a410f060896?q=80&w=1000&auto=format&fit=crop",
+              "/images/beautiful_earcuff.png",
               "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1000&auto=format&fit=crop",
               "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=1000&auto=format&fit=crop"
             ].map((src, idx) => (
