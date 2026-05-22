@@ -1,6 +1,9 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../src/context/AuthContext';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 const Register = () => {
@@ -11,14 +14,14 @@ const Register = () => {
   const [isLoading, setIsLoading] = useState(false);
   
   const { register, loginWithGoogle } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleGoogleLoginSuccess = async (response) => {
     setIsLoading(true);
     setErrorMsg('');
     try {
       await loginWithGoogle(response.credential);
-      navigate('/account');
+      router.push('/account');
     } catch (err) {
       setErrorMsg(err.message || 'Google Sign-In failed');
     } finally {
@@ -28,16 +31,16 @@ const Register = () => {
 
   React.useEffect(() => {
     const initGoogleSignIn = () => {
-        if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
-          console.error("❌ VITE_GOOGLE_CLIENT_ID is undefined on the client! Please restart your terminal command (npm run dev) and refresh your browser.");
+        if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
+          console.error("❌ NEXT_PUBLIC_GOOGLE_CLIENT_ID is undefined on the client!");
         }
         window.google.accounts.id.initialize({
-          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
           callback: handleGoogleLoginSuccess,
         });
 
         window.google.accounts.id.renderButton(
-          document.getElementById('google-signup-btn'),
+          document.getElementById('google-signin-btn'),
           { 
             theme: 'outline', 
             size: 'large', 
@@ -65,7 +68,7 @@ const Register = () => {
     try {
       if (name && email && password) {
         await register(name, email, password);
-        navigate('/account');
+        router.push('/account');
       }
     } catch (err) {
       setErrorMsg(err.message);
@@ -134,12 +137,12 @@ const Register = () => {
         </div>
 
         <div className="w-full flex justify-center">
-          <div id="google-signup-btn"></div>
+          <div id="google-signin-btn"></div>
         </div>
         
         <div className="mt-8 text-center">
           <p className="text-sm text-gray-500">
-            Already have an account? <Link to="/login" className="font-headline font-bold uppercase tracking-widest text-[10px] text-primary hover:opacity-70 underline underline-offset-4 ml-2">Sign In</Link>
+            Already have an account? <Link href="/login" className="font-headline font-bold uppercase tracking-widest text-[10px] text-primary hover:opacity-70 underline underline-offset-4 ml-2">Sign In</Link>
           </p>
         </div>
       </div>

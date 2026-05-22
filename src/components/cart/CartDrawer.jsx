@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { X, Minus, Plus, Trash2, Loader2, CheckCircle, Navigation, AlertCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -9,7 +9,7 @@ import Button from '../ui/Button';
 const CartDrawer = ({ isOpen, onClose }) => {
   const { state, dispatch, cartTotal } = useCart();
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [checkoutStatus, setCheckoutStatus] = useState('idle');
   const [addressMode, setAddressMode] = useState(user?.address ? 'saved' : 'manual');
   const [shippingAddress, setShippingAddress] = useState(user?.address || '');
@@ -29,7 +29,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
     try {
       // 1. Tell Backend to Generate a Secure Razorpay Order Intent
-      const orderRes = await fetch(`${import.meta.env.VITE_API_URL}/api/payments/create-order`, {
+      const orderRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ totalAmount: cartTotal })
@@ -40,7 +40,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
       // 2. Open Razorpay Window Native Popup
       const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID, // Loaded from local .env
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, // Loaded from local .env
         amount: orderData.amount,
         currency: orderData.currency,
         name: "Saajaviii",
@@ -64,7 +64,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
               totalAmount: cartTotal
             };
 
-            const verifyRes = await fetch(`${import.meta.env.VITE_API_URL}/api/payments/verify`, {
+            const verifyRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payments/verify`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(verifyPayload)
@@ -291,7 +291,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                 <CheckCircle size={16} /> Order Live in Admin Panel!
               </div>
             ) : !user ? (
-              <Button className="w-full" onClick={() => { onClose(); navigate('/login'); }}>
+              <Button className="w-full" onClick={() => { onClose(); router.push('/login'); }}>
                 Login to Checkout
               </Button>
             ) : (

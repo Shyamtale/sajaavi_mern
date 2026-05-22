@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 
@@ -13,7 +13,7 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <Link to={`/product/${product.id}`} className="group flex flex-col block w-full animate-fade-in">
+    <Link href={`/product/${product.id}`} className="group flex flex-col block w-full animate-fade-in">
       <div className="bg-surface relative w-full aspect-[3/4] overflow-hidden mb-4 rounded-sm border border-border/40">
         <img 
           src={product.image} 

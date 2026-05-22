@@ -1,3 +1,4 @@
+'use client';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AuthContext = createContext();
@@ -11,7 +12,7 @@ export const AuthProvider = ({ children }) => {
       const token = localStorage.getItem('saajaviii_jwt');
       if (token) {
         try {
-          const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/me`, {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/me`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           if (res.ok) {
@@ -30,7 +31,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/login`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
@@ -45,7 +46,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (name, email, password) => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/register`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, password }),
@@ -59,7 +60,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const loginWithGoogle = async (googleToken) => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/google-login`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/google-login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: googleToken })
@@ -79,7 +80,7 @@ export const AuthProvider = ({ children }) => {
 
   const updateProfile = async (name, address, phone) => {
     const token = localStorage.getItem('saajaviii_jwt');
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/profile`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile`, {
       method: 'PUT',
       headers: { 
         'Content-Type': 'application/json',
