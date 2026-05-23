@@ -48,7 +48,7 @@ const Account = () => {
       const fetchMyOrders = async () => {
         try {
           setOrdersLoading(true);
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/my-orders/${user.email}`);
+          const res = await fetch(`/api/orders/my-orders/${user.email}`);
           if (res.ok) {
             const data = await res.json();
             setMyOrders(data);
