@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Heart } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 
@@ -15,10 +16,12 @@ const ProductCard = ({ product }) => {
   return (
     <Link href={`/product/${product.id}`} className="group flex flex-col block w-full animate-fade-in">
       <div className="bg-surface relative w-full aspect-[3/4] overflow-hidden mb-4 rounded-sm border border-border/40">
-        <img 
+        <Image 
           src={product.image} 
           alt={product.name} 
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
         />
         {(product.isNewProduct || product.isNew) && (
           <span className="absolute top-4 left-4 bg-primary text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 z-10 shadow-sm animate-fade-in">

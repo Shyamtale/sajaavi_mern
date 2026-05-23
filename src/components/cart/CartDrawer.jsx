@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { X, Minus, Plus, Trash2, Loader2, CheckCircle, Navigation, AlertCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -29,10 +30,11 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
     try {
       // 1. Tell Backend to Generate a Secure Razorpay Order Intent
-      const orderRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-order`, {
+      const orderRes = await fetch('/api/payments/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ totalAmount: cartTotal })
+        body: JSON.stringify({ totalAmount: cartTotal }),
+        credentials: 'include'
       });
       
       const orderData = await orderRes.json();
@@ -64,10 +66,11 @@ const CartDrawer = ({ isOpen, onClose }) => {
               totalAmount: cartTotal
             };
 
-            const verifyRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payments/verify`, {
+            const verifyRes = await fetch('/api/payments/verify', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(verifyPayload)
+              body: JSON.stringify(verifyPayload),
+              credentials: 'include'
             });
 
             if (!verifyRes.ok) throw new Error('Payment Signature Fake or Declined');
@@ -193,8 +196,8 @@ const CartDrawer = ({ isOpen, onClose }) => {
           ) : (
             state.items.map((item, idx) => (
               <div key={`${item.id}-${item.size}-${idx}`} className="flex gap-4 p-4 bg-white rounded-sm border border-border/50 shadow-sm animate-fade-in">
-                <div className="w-24 aspect-[3/4] bg-gray-100 rounded-sm overflow-hidden shrink-0">
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                <div className="w-24 aspect-[3/4] bg-gray-100 rounded-sm overflow-hidden shrink-0 relative">
+                  <Image src={item.image} alt={item.name} fill className="object-cover" />
                 </div>
                 <div className="flex-1 flex flex-col justify-between">
                   <div>

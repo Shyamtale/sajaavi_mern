@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X, Search, User, LayoutDashboard } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -266,7 +267,9 @@ const Navbar = () => {
                       onClick={() => handleSearchResultClick(product.id)}
                       className="flex items-center gap-4 group cursor-pointer p-3 mx-2 hover:bg-gray-50 rounded-sm transition-colors border border-transparent hover:border-border/30"
                     >
-                      <img src={product.image} alt={product.name} className="w-12 h-16 object-cover rounded-sm border border-gray-100" />
+                      <div className="relative w-12 h-16 rounded-sm border border-gray-100 overflow-hidden shrink-0">
+                        <Image src={product.image} alt={product.name} fill className="object-cover" />
+                      </div>
                       <div className="flex flex-col flex-1">
                         <span className="font-headline text-[9px] uppercase tracking-[0.15em] text-gray-400 mb-0.5">{product.category}</span>
                         <h3 className="font-headline font-bold text-xs uppercase tracking-widest group-hover:text-primary transition-colors truncate">{product.name}</h3>

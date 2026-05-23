@@ -11,7 +11,7 @@ export const ProductProvider = ({ children }) => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`);
+      const res = await fetch('/api/products');
       if (!res.ok) throw new Error('Failed to fetch products from backend');
       const data = await res.json();
       // Map MongoDB _id to standard id for compatibility with legacy frontend code

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import ProductCard from '../src/components/product/ProductCard';
 import { useProducts } from '../src/context/ProductContext';
 import { ArrowRight, Truck, RefreshCcw, ShieldCheck, Star, Heart, MessageCircle, Send, Bookmark, Volume2, VolumeX, Music } from 'lucide-react';
@@ -182,10 +183,13 @@ const Home = () => {
     <div className="w-full">
       {/* Hero Section */}
       <section className="relative h-screen w-full bg-surface-container overflow-hidden">
-        <img 
+        <Image 
           src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2670&auto=format&fit=crop" 
           alt="Fine Jewelry Collection" 
-          className="absolute inset-0 w-full h-full object-cover object-top opacity-90 animate-fade-in"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-top opacity-90 animate-fade-in"
         />
         <div className="absolute inset-0 bg-black/40"></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 mt-16 text-white z-10">
@@ -227,7 +231,7 @@ const Home = () => {
             { name: "Sets", image: "/images/image4.png" }
           ].map((cat, idx) => (
             <Link href="/shop" key={idx} className="group relative aspect-[4/5] bg-gray-100 overflow-hidden rounded-sm block animate-fade-in" style={{ animationDelay: `${idx * 0.1}s` }}>
-              <img src={cat.image} alt={cat.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.5s] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-110" />
+              <Image src={cat.image} alt={cat.name} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition-transform duration-[1.5s] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-110" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
               <div className="absolute bottom-8 left-8 flex w-[calc(100%-4rem)] items-center justify-between text-white border-b border-transparent group-hover:border-white/30 pb-2 transition-all">
                 <span className="font-headline font-extrabold uppercase tracking-[0.15em] text-sm md:text-base">{cat.name}</span>
@@ -294,11 +298,11 @@ const Home = () => {
             </div>
           </div>
           <div className="flex-1 w-full relative order-1 md:order-2 h-[500px] md:h-[600px]">
-            <div className="absolute top-0 right-0 w-[80%] h-[90%] bg-gray-100 overflow-hidden shadow-sm">
-              <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2670&auto=format&fit=crop" alt="Jewelry Lookbook 1" className="w-full h-full object-cover object-top" />
+            <div className="absolute top-0 right-0 w-[80%] h-[90%] bg-gray-100 overflow-hidden shadow-sm relative">
+              <Image src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2670&auto=format&fit=crop" alt="Jewelry Lookbook 1" fill sizes="(max-width: 768px) 80vw, 40vw" className="object-cover object-top" />
             </div>
-            <div className="absolute bottom-0 left-0 w-[55%] h-[60%] bg-white border-[8px] border-white overflow-hidden shadow-2xl">
-              <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2670&auto=format&fit=crop" alt="Jewelry Lookbook 2" className="w-full h-full object-cover object-center" />
+            <div className="absolute bottom-0 left-0 w-[55%] h-[60%] bg-white border-[8px] border-white overflow-hidden shadow-2xl relative">
+              <Image src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2670&auto=format&fit=crop" alt="Jewelry Lookbook 2" fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover object-center" />
             </div>
           </div>
         </div>
@@ -329,8 +333,8 @@ const Home = () => {
               "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=1000&auto=format&fit=crop"
             ].map((src, idx) => (
                <div key={idx} className="aspect-square bg-gray-100 overflow-hidden relative group cursor-pointer shadow-sm">
-                 <img src={src} alt={`Instagram ${idx}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1s]" />
-                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                 <Image src={src} alt={`Instagram ${idx}`} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-[1s]" />
+                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 z-10">
                    <span className="text-white font-headline uppercase text-[10px] tracking-[0.2em] font-bold border-b border-white pb-1">Shop Look</span>
                  </div>
                </div>

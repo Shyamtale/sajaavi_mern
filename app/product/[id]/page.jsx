@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { ChevronRight, ArrowLeft } from 'lucide-react';
 import { useProducts } from '../../../src/context/ProductContext';
 import { useCart } from '../../../src/context/CartContext';
@@ -55,11 +56,14 @@ const ProductDetail = () => {
       <div className="container mx-auto px-4 md:px-6 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
         {/* Product Images (Smaller, taking 5 columns) */}
         <div className="w-full md:col-span-5 md:sticky md:top-32 md:self-start">
-          <div className="w-full max-w-[400px] mx-auto md:max-w-none aspect-square md:aspect-[4/5] bg-[#f9f9f9] overflow-hidden rounded-sm border border-gray-100">
-            <img 
+          <div className="w-full max-w-[400px] mx-auto md:max-w-none aspect-square md:aspect-[4/5] bg-[#f9f9f9] overflow-hidden rounded-sm border border-gray-100 relative">
+            <Image 
               src={product.image} 
               alt={product.name} 
-              className="w-full h-full object-cover object-center"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 40vw"
+              className="object-cover object-center"
             />
           </div>
         </div>

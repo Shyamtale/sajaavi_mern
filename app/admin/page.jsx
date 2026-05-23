@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { Package, Users, DollarSign, Activity, Settings, Plus, LayoutDashboard, ShoppingBag, CheckCircle, AlertCircle, Edit, Trash2, UploadCloud, X, Crop, Search } from 'lucide-react';
 import Button from '../../src/components/ui/Button';
 import { useProducts } from '../../src/context/ProductContext';
@@ -15,21 +16,21 @@ const AdminDashboard = () => {
   const [editId, setEditId] = useState(null);
 
   const { products, refetch, loading } = useProducts();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
 
   // Enforce whitelist check immediately on mount and auth state update
   useEffect(() => {
+    if (authLoading) return;
     const adminEmails = ['talekarshyam06@gmail.com', 'saajaviii.orders@gmail.com'];
     const hasAccess = user && user.email && adminEmails.includes(user.email.toLowerCase());
     
-    const token = localStorage.getItem('saajaviii_jwt');
-    if (!token && !user) {
+    if (!user) {
       router.push('/login');
     } else if (user && !hasAccess) {
       router.push('/');
     }
-  }, [user, router]);
+  }, [user, authLoading, router]);
 
   const sidebarNav = ['Overview', 'Products', 'Orders', 'Customers', 'Settings'];
 
@@ -57,8 +58,8 @@ const AdminDashboard = () => {
   const fetchOrders = async () => {
     try {
       setOrdersLoading(true);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders`, {
-        headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` }
+      const response = await fetch('/api/orders', {
+        credentials: 'include'
       });
       if (response.ok) {
         const data = await response.json();
@@ -74,7 +75,9 @@ const AdminDashboard = () => {
   const fetchCustomers = async () => {
     try {
       setCustomersLoading(true);
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/users`); // I will need to create this endpoint
+      const res = await fetch('/api/auth/users', {
+        credentials: 'include'
+      }); // I will need to create this endpoint
       if (res.ok) {
         const data = await res.json();
         setCustomers(data);
@@ -97,13 +100,13 @@ const AdminDashboard = () => {
 
   const handleUpdateOrderStatus = async (id, status) => {
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/${id}/status`, {
+      await fetch(`/api/orders/${id}/status`, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}`
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ status })
+        body: JSON.stringify({ status }),
+        credentials: 'include'
       });
       fetchOrders();
     } catch (e) { }
@@ -128,9 +131,9 @@ const AdminDashboard = () => {
   const handleDeleteClick = async (id) => {
     if (!window.confirm("Are you confident you want to permanently delete this product from MongoDB?")) return;
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products/${id}`, {
+      await fetch(`/api/products/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` }
+        credentials: 'include'
       });
       await refetch();
     } catch (err) {
@@ -168,10 +171,10 @@ const AdminDashboard = () => {
       const imgData = new FormData();
       imgData.append('image', file);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/upload`, {
+      const res = await fetch('/api/upload', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}` },
         body: imgData,
+        credentials: 'include'
       });
 
       if (!res.ok) throw new Error('Failed to upload image');
@@ -202,7 +205,7 @@ const AdminDashboard = () => {
         isNewProduct: formData.isNewProduct
       };
 
-      const url = editId ? `${process.env.NEXT_PUBLIC_API_URL}/api/products/${editId}` : `${process.env.NEXT_PUBLIC_API_URL}/api/products`;
+      const url = editId ? `/api/products/${editId}` : '/api/products';
       const method = editId ? 'PUT' : 'POST';
 
       console.log(`DEBUG: Sending ${method} request to URL: ${url}`);
@@ -211,10 +214,10 @@ const AdminDashboard = () => {
       const res = await fetch(url, {
         method,
         headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${user?.token || localStorage.getItem('saajaviii_jwt')}`
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        credentials: 'include'
       });
 
       if (!res.ok) throw new Error(`Failed to ${editId ? 'update' : 'create'} product in Database`);
@@ -362,8 +365,8 @@ const AdminDashboard = () => {
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Product Image</label>
                       <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 border rounded bg-gray-50 flex-shrink-0 overflow-hidden">
-                          <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                        <div className="w-16 h-16 border rounded bg-gray-50 flex-shrink-0 overflow-hidden relative">
+                          <Image src={formData.image} alt="Preview" fill className="object-cover" />
                         </div>
                         <label className="flex-1 border-2 border-dashed border-gray-300 hover:border-primary cursor-pointer p-4 text-center rounded-sm transition-colors text-xs font-bold text-gray-500 flex flex-col items-center justify-center gap-2">
                           <UploadCloud size={16} />
@@ -425,7 +428,9 @@ const AdminDashboard = () => {
                             <tr key={product._id || product.id} className="border-b border-border/40 hover:bg-gray-50/50 transition-colors">
                               <td className="py-4 px-6 text-xs text-gray-500 font-bold">{product.rank || 0}</td>
                               <td className="py-4 px-6 flex items-center gap-4">
-                                <img src={product.image} className="w-8 h-10 object-cover rounded-sm border border-gray-200" alt={product.name} />
+                                <div className="relative w-8 h-10 border border-gray-200 rounded-sm overflow-hidden shrink-0">
+                                  <Image src={product.image} alt={product.name} fill className="object-cover" />
+                                </div>
                                 <span className="text-xs font-bold font-headline uppercase tracking-wide">{product.name}</span>
                               </td>
                               <td className="py-4 px-6 text-xs text-gray-500">{product.category}</td>
@@ -499,8 +504,8 @@ const AdminDashboard = () => {
                             <div className="flex flex-col gap-3">
                               {order.products.map((item, idx) => (
                                 <div key={idx} className="flex items-center gap-3">
-                                  <div className="w-10 h-10 rounded-sm border border-gray-100 bg-gray-50 flex-shrink-0 overflow-hidden">
-                                    {item.productId?.image && <img src={item.productId.image.startsWith('http') ? item.productId.image : (item.productId.image.startsWith('/images') ? item.productId.image : `${process.env.NEXT_PUBLIC_API_URL}${item.productId.image}`)} alt="product" className="w-full h-full object-cover" />}
+                                  <div className="w-10 h-10 rounded-sm border border-gray-100 bg-gray-50 flex-shrink-0 overflow-hidden relative">
+                                    {item.productId?.image && <Image src={item.productId.image.startsWith('http') ? item.productId.image : item.productId.image} alt="product" fill className="object-cover" />}
                                   </div>
                                   <div className="flex flex-col">
                                     <span className="text-[10px] font-bold font-headline uppercase truncate max-w-[150px]">{item.productId?.name || 'Deleted Product'}</span>

@@ -13,6 +13,29 @@ const generateToken = (id) => {
   });
 };
 
+const sendTokenResponse = (user, statusCode, res) => {
+  const token = generateToken(user._id);
+
+  const cookieOptions = {
+    expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+  };
+
+  res.cookie('saajaviii_jwt', token, cookieOptions);
+
+  res.status(statusCode).json({
+    _id: user.id,
+    name: user.name,
+    email: user.email,
+    isAdmin: user.isAdmin,
+    address: user.address,
+    phone: user.phone,
+    token
+  });
+};
+
 const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -34,11 +57,7 @@ const registerUser = async (req, res) => {
     const user = await User.create({ name, email, password: hashedPassword, isAdmin });
 
     if (user) {
-      res.status(201).json({
-        _id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin,
-        address: user.address, phone: user.phone,
-        token: generateToken(user._id)
-      });
+      sendTokenResponse(user, 201, res);
     } else {
       res.status(400).json({ message: 'Invalid payload rejection.' });
     }
@@ -62,11 +81,7 @@ const loginUser = async (req, res) => {
         await user.save();
       }
 
-      res.json({
-        _id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin,
-        address: user.address, phone: user.phone,
-        token: generateToken(user._id)
-      });
+      sendTokenResponse(user, 200, res);
     } else {
       res.status(401).json({ message: 'Invalid Email or Password combination.' });
     }
@@ -183,21 +198,23 @@ const googleLogin = async (req, res) => {
       });
     }
 
-    // Generate local JWT token
-    res.json({
-      _id: user.id,
-      name: user.name,
-      email: user.email,
-      isAdmin: user.isAdmin,
-      address: user.address,
-      phone: user.phone,
-      token: generateToken(user._id),
-    });
+    // Generate local JWT token & cookie
+    sendTokenResponse(user, 200, res);
   } catch (error) {
     console.error('Google Auth Error:', error);
     res.status(400).json({ message: 'Google Authentication failed: ' + error.message });
   }
 };
 
-module.exports = { registerUser, loginUser, getMe, updateProfile, getAllUsers, googleLogin };
+const logoutUser = async (req, res) => {
+  res.cookie('saajaviii_jwt', '', {
+    httpOnly: true,
+    expires: new Date(0),
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  });
+  res.json({ message: 'Logged out successfully.' });
+};
+
+module.exports = { registerUser, loginUser, getMe, updateProfile, getAllUsers, googleLogin, logoutUser };
 
