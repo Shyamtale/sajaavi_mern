@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import dbConnect from '../lib/dbConnect';
 import User from '../models/User';
+import { Redis } from '@upstash/redis';
 
 export const verifyAuth = async (req) => {
   try {
@@ -29,6 +30,23 @@ export const verifyAuth = async (req) => {
 
     // Decode token
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'saajaviii_secret_jwt_key_2026');
+
+    // Check Redis blacklist
+    if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+      try {
+        const redis = new Redis({
+          url: process.env.UPSTASH_REDIS_REST_URL,
+          token: process.env.UPSTASH_REDIS_REST_TOKEN,
+        });
+        const isBlacklisted = await redis.get(`blacklist:${token}`);
+        if (isBlacklisted) {
+          console.log('🚫 Token rejected: present in Redis blacklist.');
+          return null;
+        }
+      } catch (redisError) {
+        console.error('Redis blacklist check error, failing open:', redisError);
+      }
+    }
 
     await dbConnect();
     const user = await User.findById(decoded.id).select('-password');

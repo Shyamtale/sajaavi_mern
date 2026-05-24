@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { verifyAdmin } from '../../../../src/middleware/authHelper';
 import dbConnect from '../../../../src/lib/dbConnect';
 import Product from '../../../../src/models/Product';
+import { Redis } from '@upstash/redis';
+
+const CACHE_KEY = 'products:all';
 
 export async function PUT(req, { params }) {
   try {
@@ -18,6 +21,20 @@ export async function PUT(req, { params }) {
     if (!updatedProduct) {
       return NextResponse.json({ message: 'Product not found' }, { status: 404 });
     }
+
+    // Invalidate Redis cache
+    if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+      try {
+        const redis = new Redis({
+          url: process.env.UPSTASH_REDIS_REST_URL,
+          token: process.env.UPSTASH_REDIS_REST_TOKEN,
+        });
+        await redis.del(CACHE_KEY);
+      } catch (cacheDelError) {
+        console.error('Redis products cache invalidation error:', cacheDelError);
+      }
+    }
+
     return NextResponse.json(updatedProduct);
   } catch (error) {
     console.error('Product PUT Error:', error);
@@ -39,6 +56,20 @@ export async function DELETE(req, { params }) {
     if (!deletedProduct) {
       return NextResponse.json({ message: 'Product not found' }, { status: 404 });
     }
+
+    // Invalidate Redis cache
+    if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+      try {
+        const redis = new Redis({
+          url: process.env.UPSTASH_REDIS_REST_URL,
+          token: process.env.UPSTASH_REDIS_REST_TOKEN,
+        });
+        await redis.del(CACHE_KEY);
+      } catch (cacheDelError) {
+        console.error('Redis products cache invalidation error:', cacheDelError);
+      }
+    }
+
     return NextResponse.json({ message: 'Product deleted permanently from live database.' });
   } catch (error) {
     console.error('Product DELETE Error:', error);
