@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://sajaavi-mern.onrender.com/api/:path*"
+    }
+  ]
+}
