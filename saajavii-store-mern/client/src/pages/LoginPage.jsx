@@ -94,7 +94,12 @@ const LoginPage = () => {
             />
           </div>
           <div>
-            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Password</label>
+            <div className="flex justify-between items-center mb-2">
+              <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500">Password</label>
+              <Link to="/forgot-password" className="font-headline font-bold uppercase tracking-widest text-[10px] text-primary/70 hover:text-primary transition-colors">
+                Forgot Password?
+              </Link>
+            </div>
             <div className="relative">
               <input 
                 type={showPassword ? "text" : "password"} 

@@ -4,7 +4,7 @@ import User from '../models/User.js';
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/saajaviii';
 const ADMIN_EMAIL = 'talekarshyam06@gmail.com';
-const ADMIN_PASSWORD = 'Sow123@@'; // change if needed
+const ADMIN_PASSWORD = 'Fow123@@'; // updated password
 
 const run = async () => {
   try {
