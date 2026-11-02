@@ -115,7 +115,7 @@ const ProductDetailPage = () => {
                     onClick={() => setSelectedSize(size)}
                     className={`px-4 py-3 flex items-center justify-center font-headline font-bold text-xs transition-all border ${
                       selectedSize === size 
-                        ? 'border-primary bg-primary text-white shadow-md' 
+                        ? 'border-primary bg-primary text-white dark:bg-[#2a2828] dark:text-white dark:border-white/40 shadow-md' 
                         : 'border-border text-primary hover:border-gray-400'
                     }`}
                   >

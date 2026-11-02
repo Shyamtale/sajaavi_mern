@@ -30,7 +30,7 @@ const ProductCard = ({ product }) => {
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
         />
         {(product.isNewProduct || product.isNew) && (
-          <span className="absolute top-4 left-4 bg-primary text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 z-10 shadow-sm animate-fade-in">
+          <span className="absolute top-4 left-4 bg-[#1c1b1b] dark:bg-[#252323] text-white dark:text-[#f5f2f0] border border-black/10 dark:border-white/20 text-[10px] font-bold uppercase tracking-widest px-3 py-1 z-10 shadow-sm animate-fade-in">
             New
           </span>
         )}

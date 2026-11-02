@@ -60,6 +60,30 @@
   color: #a8a29e !important;
 }
 
+/* Fix bg-primary & buttons in dark mode so they are sleek, dark luxury, and 100% readable */
+.dark .bg-primary {
+  background-color: #262424 !important;
+  color: #ffffff !important;
+}
+
+.dark button.bg-primary,
+.dark a.bg-primary {
+  background-color: #262424 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark button.bg-primary:hover,
+.dark a.bg-primary:hover {
+  background-color: #353333 !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.dark .bg-primary .text-white,
+.dark .bg-primary.text-white {
+  color: #ffffff !important;
+}
+
 .dark .text-gray-700,
 .dark .text-gray-800 {
   color: #e7e5e4 !important;
