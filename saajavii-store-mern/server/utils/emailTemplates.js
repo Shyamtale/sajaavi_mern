@@ -67,10 +67,10 @@ export const welcomeTemplate = (name) => {
     <div style="${baseEmailStyle}">
       <div style="${containerStyle}">
         <div style="${headerStyle}">
-          <h2 style="margin: 0; font-size: 20px; text-transform: uppercase;">SAAJAVII STORE</h2>
+          <h2 style="margin: 0; font-size: 20px; text-transform: uppercase;">SAAJVI STORE</h2>
         </div>
         <div style="${contentStyle}">
-          <h3 style="font-size: 20px; margin-top: 0;">Welcome to Saajavii, ${name}!</h3>
+          <h3 style="font-size: 20px; margin-top: 0;">Welcome to Saajvi, ${name}!</h3>
           <p>Thank you for creating an account with us. We're thrilled to have you join our community.</p>
           <p>Explore our exclusive collections and enjoy a seamless luxury shopping experience.</p>
           <div style="text-align: center;">
@@ -78,7 +78,7 @@ export const welcomeTemplate = (name) => {
           </div>
         </div>
         <div style="${footerStyle}">
-          <p style="margin: 0;">© ${new Date().getFullYear()} Saajavii Store. All rights reserved.</p>
+          <p style="margin: 0;">© ${new Date().getFullYear()} Saajvi Store. All rights reserved.</p>
         </div>
       </div>
     </div>
@@ -93,12 +93,12 @@ export const resetPasswordTemplate = (name, resetUrl) => {
     <div style="${baseEmailStyle}">
       <div style="${containerStyle}">
         <div style="${headerStyle}">
-          <h2 style="margin: 0; font-size: 20px; text-transform: uppercase;">SAAJAVII STORE</h2>
+          <h2 style="margin: 0; font-size: 20px; text-transform: uppercase;">SAAJVI STORE</h2>
         </div>
         <div style="${contentStyle}">
           <h3 style="font-size: 20px; margin-top: 0;">Password Reset Request</h3>
           <p>Hello ${name},</p>
-          <p>You recently requested to reset your password for your Saajavii Store account. Click the button below to reset it. This link is valid for <strong>15 minutes</strong>.</p>
+          <p>You recently requested to reset your password for your Saajvi Store account. Click the button below to reset it. This link is valid for <strong>15 minutes</strong>.</p>
           <div style="text-align: center;">
             <a href="${resetUrl}" style="${buttonStyle}">Reset Password</a>
           </div>
@@ -111,7 +111,7 @@ export const resetPasswordTemplate = (name, resetUrl) => {
           </p>
         </div>
         <div style="${footerStyle}">
-          <p style="margin: 0;">© ${new Date().getFullYear()} Saajavii Store. All rights reserved.</p>
+          <p style="margin: 0;">© ${new Date().getFullYear()} Saajvi Store. All rights reserved.</p>
         </div>
       </div>
     </div>
@@ -140,7 +140,7 @@ export const orderConfirmationTemplate = (order) => {
     <div style="${baseEmailStyle}">
       <div style="${containerStyle}">
         <div style="${headerStyle}">
-          <h2 style="margin: 0; font-size: 20px; text-transform: uppercase;">SAAJAVII STORE</h2>
+          <h2 style="margin: 0; font-size: 20px; text-transform: uppercase;">SAAJVI STORE</h2>
         </div>
         <div style="${contentStyle}">
           <h3 style="font-size: 20px; margin-top: 0; color: #16a34a;">Thank You for Your Order!</h3>
@@ -169,7 +169,7 @@ export const orderConfirmationTemplate = (order) => {
           </div>
         </div>
         <div style="${footerStyle}">
-          <p style="margin: 0;">© ${new Date().getFullYear()} Saajavii Store. All rights reserved.</p>
+          <p style="margin: 0;">© ${new Date().getFullYear()} Saajvi Store. All rights reserved.</p>
         </div>
       </div>
     </div>
@@ -185,7 +185,7 @@ export const orderStatusTemplate = (order, newStatus) => {
     <div style="${baseEmailStyle}">
       <div style="${containerStyle}">
         <div style="${headerStyle}">
-          <h2 style="margin: 0; font-size: 20px; text-transform: uppercase;">SAAJAVII STORE</h2>
+          <h2 style="margin: 0; font-size: 20px; text-transform: uppercase;">SAAJVI STORE</h2>
         </div>
         <div style="${contentStyle}">
           <h3 style="font-size: 20px; margin-top: 0;">Order Status Update</h3>
@@ -200,7 +200,7 @@ export const orderStatusTemplate = (order, newStatus) => {
           </div>
         </div>
         <div style="${footerStyle}">
-          <p style="margin: 0;">© ${new Date().getFullYear()} Saajavii Store. All rights reserved.</p>
+          <p style="margin: 0;">© ${new Date().getFullYear()} Saajvi Store. All rights reserved.</p>
         </div>
       </div>
     </div>

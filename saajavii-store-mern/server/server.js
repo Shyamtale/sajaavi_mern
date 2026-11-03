@@ -75,7 +75,7 @@ app.get('/api/seed-products', async (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Saajavii Store MERN Backend is running', version: '1.2.0' });
+  res.json({ status: 'ok', message: 'Saajvi Store MERN Backend is running', version: '1.2.0' });
 });
 
 const PORT = process.env.PORT || 5000;

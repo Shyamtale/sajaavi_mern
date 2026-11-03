@@ -83,12 +83,12 @@ const Navbar = () => {
               <Menu size={24} strokeWidth={1.5} />
             </button>
             <nav className="hidden md:flex gap-8 md:ml-2 items-center">
-              <Link to="/" className="text-xl font-headline font-extrabold tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">Saajaviii</Link>
+              <Link to="/" className="text-xl font-headline font-extrabold tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">Saajvi</Link>
             </nav>
           </div>
 
           <Link to="/" className="md:hidden absolute left-1/2 -translate-x-1/2">
-            <h1 className="font-headline font-extrabold text-xl tracking-[0.2em] uppercase">Saajaviii</h1>
+            <h1 className="font-headline font-extrabold text-xl tracking-[0.2em] uppercase">Saajvi</h1>
           </Link>
 
           <div className="flex items-center gap-3 md:gap-5">

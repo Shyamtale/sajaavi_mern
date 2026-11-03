@@ -10,6 +10,6 @@ const upload = multer({ storage });
 router.use(protect);
 router.use(adminOnly);
 
-router.post('/', upload.single('file'), uploadController.uploadImage);
+router.post('/', upload.any(), uploadController.uploadImage);
 
 export default router;

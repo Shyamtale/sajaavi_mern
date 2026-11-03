@@ -6,7 +6,7 @@ const Footer = () => {
     <footer className="bg-[#1c1b1b] dark:bg-[#141313] text-white pt-20 pb-10 border-t border-border/10">
       <div className="container mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-white/10 pb-12">
         <div className="md:col-span-2">
-          <h2 className="font-headline font-extrabold text-2xl tracking-[0.2em] uppercase mb-6 text-white">Saajaviii</h2>
+          <h2 className="font-headline font-extrabold text-2xl tracking-[0.2em] uppercase mb-6 text-white">Saajvi</h2>
           <p className="text-white/60 text-sm max-w-sm leading-relaxed">
             Minimalist essentials for the modern wardrobe. Designed with purpose, crafted with uncompromising quality.
           </p>
@@ -32,7 +32,7 @@ const Footer = () => {
       </div>
       
       <div className="container mx-auto px-6 lg:px-12 mt-8 flex flex-col md:flex-row justify-between items-center text-xs text-white/40">
-        <p>&copy; {new Date().getFullYear()} SAAJAVIII. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} SAAJVI. All rights reserved.</p>
         <div className="flex gap-6 mt-4 md:mt-0">
           <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
           <a href="#" className="hover:text-white transition-colors">Terms of Service</a>

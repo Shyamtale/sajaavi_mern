@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Package, Users, IndianRupee, Activity, Settings, Plus, LayoutDashboard, ShoppingBag, CheckCircle, AlertCircle, Edit, Trash2, UploadCloud, Search } from 'lucide-react';
+import { Package, Users, IndianRupee, Activity, Settings, Plus, LayoutDashboard, ShoppingBag, CheckCircle, AlertCircle, Edit, Trash2, UploadCloud, Search, Crop, Image as ImageIcon, Loader2 } from 'lucide-react';
 import Button from '../components/ui/Button';
+import ImageCropModal from '../components/admin/ImageCropModal';
 import { useProducts } from '../context/ProductContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -40,6 +41,58 @@ const AdminPage = () => {
   const [customersLoading, setCustomersLoading] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Image Cropping & Upload States
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [cropImageSrc, setCropImageSrc] = useState(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [showManualUrl, setShowManualUrl] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Please select a valid image file (PNG, JPG, WEBP).');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropImageSrc(reader.result);
+      setCropModalOpen(true);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleCroppedImage = async (croppedBlob) => {
+    try {
+      setIsUploadingImage(true);
+      const uploadFormData = new FormData();
+      uploadFormData.append('file', croppedBlob, `product-${Date.now()}.jpg`);
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: uploadFormData,
+        credentials: 'include',
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to upload cropped image');
+      }
+
+      const data = await res.json();
+      setFormData((prev) => ({ ...prev, image: data.url }));
+    } catch (err) {
+      console.error('Image upload failed:', err);
+      alert(`Image upload error: ${err.message}`);
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
 
   const fetchOrders = async () => {
     try {
@@ -285,9 +338,132 @@ const AdminPage = () => {
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Materials (Comma Scp)</label>
                       <input required type="text" value={formData.sizes} onChange={e => setFormData({ ...formData, sizes: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="Gold Plated, Silver" />
                     </div>
-                    <div>
-                      <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Image URL</label>
-                      <input required type="text" value={formData.image} onChange={e => setFormData({ ...formData, image: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="https://..." />
+                    <div className="md:col-span-2 bg-gray-50 dark:bg-white/5 border border-border/60 p-4 rounded-sm">
+                      <div className="flex items-center justify-between mb-3">
+                        <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                          Product Photo
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setShowManualUrl(!showManualUrl)}
+                          className="text-[10px] font-headline uppercase font-bold text-gray-400 hover:text-primary transition-colors underline"
+                        >
+                          {showManualUrl ? "Switch to File Upload" : "Or paste image URL"}
+                        </button>
+                      </div>
+
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleFileSelect}
+                      />
+
+                      {showManualUrl ? (
+                        <div>
+                          <input
+                            required
+                            type="text"
+                            value={formData.image}
+                            onChange={e => setFormData({ ...formData, image: e.target.value })}
+                            className="w-full bg-white dark:bg-black/20 border border-gray-200 dark:border-white/10 p-3 text-sm focus:border-primary outline-none"
+                            placeholder="https://..."
+                          />
+                          <p className="text-[10px] text-gray-400 mt-1">Paste a direct image link from Unsplash, Cloudinary, etc.</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <div className="flex flex-col sm:flex-row items-center gap-4">
+                            {/* Preview Thumbnail */}
+                            <div className="relative w-24 h-28 sm:w-28 sm:h-32 border-2 border-dashed border-gray-300 dark:border-white/20 rounded-md overflow-hidden bg-white dark:bg-black/40 flex items-center justify-center shrink-0 shadow-inner group">
+                              {formData.image ? (
+                                <>
+                                  <img
+                                    src={formData.image}
+                                    alt="Product Preview"
+                                    className="w-full h-full object-cover"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCropImageSrc(formData.image);
+                                      setCropModalOpen(true);
+                                    }}
+                                    className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[9px] font-headline uppercase font-bold tracking-wider"
+                                    title="Re-crop image"
+                                  >
+                                    <Crop size={14} />
+                                    Re-Crop
+                                  </button>
+                                </>
+                              ) : (
+                                <ImageIcon className="text-gray-300" size={32} />
+                              )}
+                              {isUploadingImage && (
+                                <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center text-white text-[9px] font-headline uppercase font-bold tracking-wider gap-1">
+                                  <Loader2 size={16} className="animate-spin" />
+                                  <span>Uploading...</span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Upload Trigger Area */}
+                            <div className="flex-1 w-full flex flex-col justify-center">
+                              <div
+                                onClick={() => fileInputRef.current?.click()}
+                                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                                onDrop={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  const file = e.dataTransfer.files?.[0];
+                                  if (file && file.type.startsWith('image/')) {
+                                    const reader = new FileReader();
+                                    reader.onload = () => {
+                                      setCropImageSrc(reader.result);
+                                      setCropModalOpen(true);
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                }}
+                                className="border-2 border-dashed border-border hover:border-primary/60 dark:hover:border-white/40 p-4 rounded-sm text-center cursor-pointer transition-all bg-white dark:bg-black/20 hover:bg-gray-50 dark:hover:bg-white/5"
+                              >
+                                <UploadCloud size={20} className="mx-auto text-primary dark:text-white/80 mb-1" />
+                                <span className="block font-headline text-xs font-bold uppercase tracking-wider text-primary dark:text-white">
+                                  {formData.image ? "Choose / Drop a Different Photo" : "Upload & Crop Product Photo"}
+                                </span>
+                                <span className="block text-[11px] text-gray-400 mt-0.5">
+                                  PNG, JPG, or WEBP (interactive cropper opens automatically)
+                                </span>
+                              </div>
+
+                              {formData.image && (
+                                <div className="flex items-center gap-2 mt-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCropImageSrc(formData.image);
+                                      setCropModalOpen(true);
+                                    }}
+                                    className="inline-flex items-center gap-1.5 text-[11px] font-headline uppercase font-bold text-primary dark:text-white hover:underline"
+                                  >
+                                    <Crop size={12} />
+                                    Adjust Crop
+                                  </button>
+                                  <span className="text-gray-300 text-xs">•</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setFormData({ ...formData, image: '' })}
+                                    className="text-[11px] font-headline uppercase font-bold text-red-500 hover:underline"
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                     <div>
                       <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Stock Amount</label>
@@ -461,6 +637,14 @@ const AdminPage = () => {
           </div>
         )}
       </main>
+
+      {/* Image Cropper Modal */}
+      <ImageCropModal
+        imageSrc={cropImageSrc}
+        isOpen={cropModalOpen}
+        onClose={() => setCropModalOpen(false)}
+        onCropped={handleCroppedImage}
+      />
     </div>
   );
 };
