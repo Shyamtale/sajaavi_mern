@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShoppingBag, ArrowLeft, ShieldCheck, CheckCircle, Loader2, MapPin, User, Truck, CreditCard } from 'lucide-react';
+import { ShoppingBag, ArrowLeft, ShieldCheck, CheckCircle, Loader2, MapPin, User, Truck, CreditCard, Phone, AlertCircle } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import AddressForm from '../components/ui/AddressForm';
@@ -10,12 +10,15 @@ const CheckoutPage = () => {
   const { user, updateProfile } = useAuth();
   const navigate = useNavigate();
 
+  const phoneInputRef = useRef(null);
+
   const [customerName, setCustomerName] = useState(user?.name || '');
   const [customerEmail, setCustomerEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [shippingAddress, setShippingAddress] = useState(user?.address || '');
   const [saveToProfile, setSaveToProfile] = useState(false);
 
+  const [phoneError, setPhoneError] = useState('');
   const [checkoutStatus, setCheckoutStatus] = useState('idle'); // idle, loading, success, error
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -49,6 +52,7 @@ const CheckoutPage = () => {
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    setPhoneError('');
 
     if (!customerName.trim()) {
       setErrorMsg('Please enter your full name.');
@@ -61,11 +65,17 @@ const CheckoutPage = () => {
 
     const cleanedPhone = phone.replace(/\D/g, '').slice(0, 10);
     if (!cleanedPhone) {
-      setErrorMsg('Please enter your 10-digit mobile number for delivery updates.');
+      setPhoneError('Mobile number is required before proceeding to payment.');
+      setErrorMsg('Please enter your 10-digit mobile number for delivery updates before proceeding to payment.');
+      phoneInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      phoneInputRef.current?.focus();
       return;
     }
     if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
-      setErrorMsg('Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9).');
+      setPhoneError('Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9).');
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number.');
+      phoneInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      phoneInputRef.current?.focus();
       return;
     }
 
@@ -110,9 +120,11 @@ const CheckoutPage = () => {
         const dbOrderData = await safeParseJSON(createOrderRes);
         if (!createOrderRes.ok) throw new Error(dbOrderData.error || 'Failed to record order');
 
-        if (user && saveToProfile) {
+        if (user) {
           try {
-            await updateProfile(customerName.trim(), shippingAddress.trim(), cleanedPhone);
+            // Automatically remember phone number for the user's future checkouts
+            const newAddress = saveToProfile ? shippingAddress.trim() : (user.address || shippingAddress.trim());
+            await updateProfile(customerName.trim(), newAddress, cleanedPhone);
           } catch (err) {
             console.error('Non-critical profile save error:', err);
           }
@@ -280,20 +292,30 @@ const CheckoutPage = () => {
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[10px] font-headline font-bold uppercase tracking-widest text-gray-500">
-                      Mobile Number <span className="text-red-500">*</span>
+                <div className={`p-3.5 rounded-sm transition-all border ${phoneError ? 'bg-red-50/50 border-red-400 shadow-sm' : 'bg-gray-50/40 border-border/60'}`}>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-[10px] font-headline font-bold uppercase tracking-widest text-gray-700 flex items-center gap-1.5">
+                      <span>Mobile Number</span>
+                      <span className="text-red-500 font-bold">*</span>
+                      <span className="text-[9px] font-normal text-gray-400 lowercase">(required for payment)</span>
                     </label>
-                    <span className="text-[10px] text-gray-400 font-mono">
-                      {phone.replace(/\D/g, '').slice(0, 10).length}/10 digits
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {user?.phone && phone === user.phone && (
+                        <span className="text-[9px] text-green-700 bg-green-100/70 border border-green-200 px-2 py-0.5 rounded-xs font-headline font-bold uppercase tracking-wider">
+                          ✓ Saved Profile
+                        </span>
+                      )}
+                      <span className={`text-[10px] font-mono ${phone.replace(/\D/g, '').length === 10 ? 'text-green-600 font-bold' : 'text-gray-400'}`}>
+                        {phone.replace(/\D/g, '').slice(0, 10).length}/10 digits
+                      </span>
+                    </div>
                   </div>
                   <div className="flex">
-                    <span className="inline-flex items-center px-3.5 border border-r-0 border-border/80 bg-gray-50 text-gray-700 text-xs font-semibold rounded-l-sm select-none">
+                    <span className="inline-flex items-center px-3.5 border border-r-0 border-border/80 bg-white text-gray-700 text-xs font-semibold rounded-l-sm select-none">
                       🇮🇳 +91
                     </span>
                     <input
+                      ref={phoneInputRef}
                       type="tel"
                       required
                       maxLength={10}
@@ -301,15 +323,26 @@ const CheckoutPage = () => {
                       onChange={(e) => {
                         const val = e.target.value.replace(/\D/g, '').slice(0, 10);
                         setPhone(val);
+                        if (phoneError) setPhoneError('');
                         if (errorMsg) setErrorMsg('');
                       }}
                       placeholder="9876543210"
-                      className="w-full border border-border/80 px-4 py-3 text-sm focus:outline-none focus:border-primary rounded-r-sm font-mono tracking-wider"
+                      className={`w-full bg-white border px-4 py-3 text-sm focus:outline-none rounded-r-sm font-mono tracking-wider transition-colors ${
+                        phoneError 
+                          ? 'border-red-500 focus:border-red-600 bg-red-50/20' 
+                          : 'border-border/80 focus:border-primary'
+                      }`}
                     />
                   </div>
-                  <p className="text-[10px] text-gray-400 mt-1">
-                    Required for courier dispatch, delivery SMS & live shipment tracking
-                  </p>
+                  {phoneError ? (
+                    <p className="text-[11px] text-red-600 font-medium mt-1.5 flex items-center gap-1 animate-pulse">
+                      <span>⚠️</span> {phoneError}
+                    </p>
+                  ) : (
+                    <p className="text-[10px] text-gray-500 mt-1.5">
+                      Couriers require this for dispatch, real-time shipment SMS & OTP delivery verification
+                    </p>
+                  )}
                 </div>
 
                 {/* Delivery Address Form */}
@@ -417,6 +450,17 @@ const CheckoutPage = () => {
                   `Pay & Place Order · ₹${cartTotal.toLocaleString('en-IN')}`
                 )}
               </button>
+
+              {phone.replace(/\D/g, '').length !== 10 && (
+                <div className="p-2.5 bg-amber-50 border border-amber-200/80 rounded-sm text-center">
+                  <p className="text-[10px] text-amber-800 font-headline uppercase tracking-wider font-bold">
+                    ⚠️ Mobile Number Required
+                  </p>
+                  <p className="text-[10px] text-amber-700 mt-0.5">
+                    Please provide your 10-digit mobile number to proceed to payment.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>

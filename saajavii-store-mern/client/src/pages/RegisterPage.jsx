@@ -64,48 +64,61 @@ const RegisterPage = () => {
   };
 
   return (
-    <div id="auth-overlay" onClick={closeOverlay} className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md px-6">
-      <div className="relative w-full max-w-md bg-white p-10 shadow-2xl rounded-3xl animate-in fade-in zoom-in duration-300">
-        <button onClick={() => navigate(-1)} className="absolute top-6 right-6 text-gray-400 hover:text-primary transition-colors">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    <div 
+      id="auth-overlay" 
+      onClick={closeOverlay} 
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center min-h-screen py-6"
+    >
+      <div className="relative w-full max-w-md bg-white p-6 sm:p-8 shadow-2xl rounded-2xl animate-in fade-in zoom-in duration-200 my-auto max-h-[92vh] overflow-y-auto border border-border/40">
+        <button 
+          onClick={() => navigate(-1)} 
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1 text-gray-400 hover:text-primary transition-colors rounded-full hover:bg-gray-100"
+          aria-label="Close"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
-        <h1 className="font-headline font-extrabold text-3xl tracking-widest uppercase mb-2 text-center">Join Saajaviii</h1>
-        <p className="text-center text-sm text-gray-400 mb-8">Create an account to track your elevated essentials.</p>
+        <h1 className="font-headline font-extrabold text-2xl sm:text-3xl tracking-widest uppercase mb-1 text-center">Join Saajaviii</h1>
+        <p className="text-center text-xs text-gray-400 mb-5">Create an account to track your elevated essentials.</p>
         
-        <form onSubmit={handleRegister} className="space-y-6">
+        <form onSubmit={handleRegister} className="space-y-3.5">
           {errorMsg && (
-            <div className="p-4 bg-red-50 text-red-700 font-headline uppercase tracking-widest text-[10px] flex items-center gap-3">
-              <AlertCircle size={16} /> {errorMsg}
+            <div className="p-3 bg-red-50 text-red-700 font-headline uppercase tracking-widest text-[10px] flex items-center gap-2 rounded-sm border border-red-200">
+              <AlertCircle size={14} className="shrink-0" /> <span>{errorMsg}</span>
             </div>
           )}
           <div>
-            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Full Name</label>
+            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Full Name</label>
             <input 
               type="text" 
               required 
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-sm"
+              className="w-full border border-border/60 py-2.5 px-3.5 focus:outline-none focus:border-primary text-xs sm:text-sm rounded-sm"
               placeholder="Jane Doe"
             />
           </div>
           <div>
-            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Email Address</label>
+            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Email Address</label>
             <input 
               type="email" 
               required 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-sm"
+              className="w-full border border-border/60 py-2.5 px-3.5 focus:outline-none focus:border-primary text-xs sm:text-sm rounded-sm"
               placeholder="you@example.com"
             />
           </div>
           <div>
-            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
-              Mobile Number (Optional)
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                Mobile Number (Optional)
+              </label>
+              <span className="text-[9px] text-gray-400 font-mono">
+                {phone.replace(/\D/g, '').length}/10 digits
+              </span>
+            </div>
             <div className="flex">
-              <span className="inline-flex items-center px-3 border border-r-0 border-border/60 bg-gray-50 text-gray-500 text-xs font-semibold rounded-l-sm">
+              <span className="inline-flex items-center px-3 border border-r-0 border-border/60 bg-gray-50 text-gray-600 text-xs font-semibold rounded-l-sm select-none">
                 +91
               </span>
               <input 
@@ -113,38 +126,38 @@ const RegisterPage = () => {
                 maxLength={10}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-r-sm"
+                className="w-full border border-border/60 py-2.5 px-3.5 focus:outline-none focus:border-primary text-xs sm:text-sm rounded-r-sm font-mono tracking-wider"
                 placeholder="9876543210"
               />
             </div>
-            <p className="text-[10px] text-gray-400 mt-1">For order status updates & fast courier coordination</p>
+            <p className="text-[9px] text-gray-400 mt-1">For order status updates & fast courier coordination</p>
           </div>
           <div>
-            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Password</label>
+            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Password</label>
             <input 
               type="password" 
               required 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-sm"
+              className="w-full border border-border/60 py-2.5 px-3.5 focus:outline-none focus:border-primary text-xs sm:text-sm rounded-sm"
               placeholder="••••••••"
             />
           </div>
-          <button type="submit" disabled={isLoading} className="w-full bg-primary text-white font-headline font-bold uppercase tracking-widest text-xs py-4 hover:bg-primary/90 transition-colors rounded-xl active:scale-[0.98] disabled:opacity-70 flex justify-center items-center gap-2">
+          <button type="submit" disabled={isLoading} className="w-full bg-primary text-white font-headline font-bold uppercase tracking-widest text-xs py-3.5 hover:bg-primary/90 transition-colors rounded-xl active:scale-[0.98] disabled:opacity-70 flex justify-center items-center gap-2 shadow-sm">
             {isLoading ? <Loader2 size={16} className="animate-spin" /> : 'Create Account'}
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-4 mb-2 flex items-center justify-between">
           <span className="w-1/5 border-b border-border/60"></span>
-          <span className="text-xs text-center text-gray-500 uppercase tracking-widest font-headline">or</span>
+          <span className="text-[10px] text-center text-gray-400 uppercase tracking-widest font-headline">or</span>
           <span className="w-1/5 border-b border-border/60"></span>
         </div>
 
         <button 
           onClick={() => loginWithGoogle()} 
           disabled={isLoading}
-          className="mt-6 w-full bg-white border border-border/60 text-primary font-headline font-bold uppercase tracking-widest text-xs py-4 hover:bg-gray-50 transition-colors rounded-xl active:scale-[0.98] disabled:opacity-70 flex justify-center items-center gap-3"
+          className="mt-2 w-full bg-white border border-border/60 text-primary font-headline font-bold uppercase tracking-widest text-xs py-3 hover:bg-gray-50 transition-colors rounded-xl active:scale-[0.98] disabled:opacity-70 flex justify-center items-center gap-3 shadow-2xs"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path
@@ -168,8 +181,8 @@ const RegisterPage = () => {
           Sign in with Google
         </button>
 
-        <div className="mt-8 text-center">
-          <p className="text-sm text-gray-500">
+        <div className="mt-5 text-center">
+          <p className="text-xs text-gray-500">
             Already have an account? <Link to="/login" className="font-headline font-bold uppercase tracking-widest text-[10px] text-primary hover:opacity-70 underline underline-offset-4 ml-2">Sign In</Link>
           </p>
         </div>
