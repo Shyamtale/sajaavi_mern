@@ -472,31 +472,33 @@ const productsData = [
   }
 ];
 
+export async function seedProductsData(force = false) {
+  try {
+    const currentCount = await Product.countDocuments();
+    if (!force && currentCount >= 40) {
+      console.log(`🌿 Database already has ${currentCount} products. Skipping seeding.`);
+      return { skipped: true, count: currentCount };
+    }
+
+    console.log(`🌸 Seeding catalog: clearing ${currentCount} old products and inserting ${productsData.length} handcrafted items...`);
+    await Product.deleteMany({});
+    const inserted = await Product.insertMany(productsData);
+    console.log(`✨ Successfully seeded ${inserted.length} products!`);
+    return { success: true, count: inserted.length };
+  } catch (err) {
+    console.error('Seeding error:', err);
+    throw err;
+  }
+}
+
+export { productsData };
+
 async function seed() {
   try {
     console.log('Connecting to MongoDB...');
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB.');
-
-    console.log('Removing old products...');
-    await Product.deleteMany({});
-
-    console.log(`Inserting ${productsData.length} new products into database...`);
-    const inserted = await Product.insertMany(productsData);
-
-    console.log(`SUCCESS! Successfully inserted ${inserted.length} products.`);
-    
-    // Group count validation
-    const categories = ['Necklaces', 'Earcuffs', 'Earrings', 'Sets'];
-    for (const cat of categories) {
-      const count = await Product.countDocuments({ category: cat });
-      console.log(`- Category [${cat}]: ${count} products`);
-    }
-
-    const minPrice = await Product.find().sort({ price: 1 }).limit(1);
-    const maxPrice = await Product.find().sort({ price: -1 }).limit(1);
-    console.log(`Price Range Verified: ₹${minPrice[0].price} - ₹${maxPrice[0].price}`);
-
+    await seedProductsData(true);
     process.exit(0);
   } catch (err) {
     console.error('Seeding error:', err);
@@ -504,4 +506,6 @@ async function seed() {
   }
 }
 
-seed();
+if (process.argv[1] && process.argv[1].endsWith('seed_products.js')) {
+  seed();
+}
