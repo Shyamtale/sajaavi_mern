@@ -80,13 +80,19 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const updateProfile = async (name, address, phone) => {
+  const updateProfile = async (nameOrObj, address, phone, savedAddresses) => {
+    let payload = {};
+    if (typeof nameOrObj === 'object' && nameOrObj !== null) {
+      payload = nameOrObj;
+    } else {
+      payload = { name: nameOrObj, address, phone, savedAddresses };
+    }
     const res = await fetch('/api/auth/profile', {
       method: 'PUT',
       headers: { 
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name, address, phone }),
+      body: JSON.stringify(payload),
       credentials: 'include'
     });
     const data = await res.json();

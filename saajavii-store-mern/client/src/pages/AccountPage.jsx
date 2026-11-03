@@ -22,9 +22,6 @@ const AccountPage = () => {
   const [nameInput, setNameInput] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [submitMsg, setSubmitMsg] = useState('');
-  
-  const [isLocating, setIsLocating] = useState(false);
-  const [locationError, setLocationError] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -83,41 +80,6 @@ const AccountPage = () => {
     } finally {
       setIsUpdating(false);
     }
-  };
-
-  const handleGetLocation = () => {
-    if (!navigator.geolocation) {
-      setLocationError('Geolocation is not supported by your browser.');
-      return;
-    }
-
-    setIsLocating(true);
-    setLocationError('');
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-          const data = await response.json();
-          
-          if (data && data.display_name) {
-            setAddressInput(data.display_name);
-          } else {
-            setLocationError('Could not resolve address from coordinates.');
-          }
-        } catch (error) {
-          setLocationError('Error contacting location service.');
-        } finally {
-          setIsLocating(false);
-        }
-      },
-      (error) => {
-        setIsLocating(false);
-        setLocationError('Please allow location permissions in your browser.');
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
   };
 
   const wishlistProducts = products.filter(p => wishlist.includes(p.id || p._id));
@@ -223,8 +185,8 @@ const AccountPage = () => {
           )}
 
           {activeTab === 'addresses' && (
-            <div className="space-y-6 max-w-md">
-              <h2 className="font-headline font-bold text-lg uppercase tracking-widest mb-6">Saved Address</h2>
+            <div className="space-y-6 max-w-2xl">
+              <h2 className="font-headline font-bold text-lg uppercase tracking-widest mb-6">Saved Addresses</h2>
               <form onSubmit={handleProfileUpdate} className="space-y-6">
                 {submitMsg && (
                   <div className="p-4 bg-green-50 text-green-700 font-headline uppercase tracking-widest text-[10px] flex items-center gap-3">

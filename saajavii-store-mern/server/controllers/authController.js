@@ -67,6 +67,7 @@ export const register = async (req, res) => {
         isAdmin: user.isAdmin,
         address: user.address,
         phone: user.phone,
+        savedAddresses: user.savedAddresses || [],
       },
       token,
     });
@@ -116,6 +117,7 @@ export const login = async (req, res) => {
         isAdmin: user.isAdmin,
         address: user.address,
         phone: user.phone,
+        savedAddresses: user.savedAddresses || [],
       },
       token,
     });
@@ -176,6 +178,7 @@ export const googleLogin = async (req, res) => {
         isAdmin: user.isAdmin,
         address: user.address,
         phone: user.phone,
+        savedAddresses: user.savedAddresses || [],
       },
       token: jwtToken,
     });
@@ -196,13 +199,14 @@ export const getMe = (req, res) => {
 
 export const updateProfile = async (req, res) => {
   try {
-    const { name, phone, address } = req.body;
+    const { name, phone, address, savedAddresses } = req.body;
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ error: 'User not found' });
 
     if (name) user.name = name;
     if (phone !== undefined) user.phone = phone;
     if (address !== undefined) user.address = address;
+    if (savedAddresses !== undefined) user.savedAddresses = savedAddresses;
 
     await user.save();
     return res.json({ user });
