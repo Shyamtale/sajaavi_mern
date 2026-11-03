@@ -11,9 +11,55 @@ const AddressForm = ({ value = '', onChange, compact = false }) => {
   const [isRawMode, setIsRawMode] = useState(false);
   
   const [isLocating, setIsLocating] = useState(false);
+  const [isPinChecking, setIsPinChecking] = useState(false);
   const [locationError, setLocationError] = useState('');
   const [locationSuccess, setLocationSuccess] = useState('');
   const isInitialized = useRef(false);
+
+  // Instant Pincode Auto-Detection (Flipkart / Amazon standard)
+  const handlePincodeChange = async (val) => {
+    setPincode(val);
+    const clean = val.replace(/\D/g, '');
+    if (clean.length === 6) {
+      setIsPinChecking(true);
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${clean}`);
+        const data = await res.json();
+        if (data?.[0]?.Status === 'Success' && data[0].PostOffice?.[0]) {
+          const po = data[0].PostOffice[0];
+          const detectedCity = po.District || po.Division || '';
+          const detectedState = po.State || '';
+          if (detectedCity) setCity(detectedCity);
+          if (detectedState) setStateName(detectedState);
+          setLocationSuccess(`Pincode verified: ${detectedCity}, ${detectedState}`);
+          setTimeout(() => setLocationSuccess(''), 4000);
+        }
+      } catch (err) {
+        console.error('Pincode lookup error:', err);
+      } finally {
+        setIsPinChecking(false);
+      }
+    }
+  };
+
+  const fetchIpLocation = async () => {
+    try {
+      const res = await fetch('https://ipwho.is/');
+      const data = await res.json();
+      if (data && data.success) {
+        if (data.city) setCity(data.city);
+        if (data.region) setStateName(data.region);
+        if (data.postal) setPincode(data.postal);
+        setIsRawMode(false);
+        setLocationSuccess(`Location detected: ${data.city}, ${data.region} ${data.postal ? `(${data.postal})` : ''}`);
+        setTimeout(() => setLocationSuccess(''), 5000);
+        return true;
+      }
+    } catch (e) {
+      console.error('IP fallback error:', e);
+    }
+    return false;
+  };
 
   // Sync external value when provided
   useEffect(() => {
@@ -78,14 +124,18 @@ const AddressForm = ({ value = '', onChange, compact = false }) => {
   }, [flatBuilding, streetLandmark, city, stateName, pincode, isRawMode, rawText]);
 
   const handleGetLocation = () => {
-    if (!navigator.geolocation) {
-      setLocationError('Geolocation is not supported by your browser.');
-      return;
-    }
-
     setIsLocating(true);
     setLocationError('');
     setLocationSuccess('');
+
+    if (!navigator.geolocation) {
+      // Fallback directly to IP geolocation
+      fetchIpLocation().then((ok) => {
+        setIsLocating(false);
+        if (!ok) setLocationError('Location unavailable. Please enter your address or 6-digit pincode below.');
+      });
+      return;
+    }
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
@@ -107,37 +157,45 @@ const AddressForm = ({ value = '', onChange, compact = false }) => {
             const detectedPin = addr.postcode || '';
 
             setIsRawMode(false);
-            setFlatBuilding(detectedFlat);
-            setStreetLandmark(detectedRoad || data.display_name.split(',')[0] || '');
-            setCity(detectedCity);
-            setStateName(detectedState);
-            setPincode(detectedPin);
+            if (detectedFlat) setFlatBuilding(detectedFlat);
+            if (detectedRoad || data.display_name) setStreetLandmark(detectedRoad || data.display_name.split(',')[0] || '');
+            if (detectedCity) setCity(detectedCity);
+            if (detectedState) setStateName(detectedState);
+            if (detectedPin) setPincode(detectedPin);
 
             setLocationSuccess(
               detectedFlat 
-                ? 'Location detected!' 
+                ? 'Precise location detected!' 
                 : 'Area detected! Please enter your House/Flat No. below.'
             );
             setTimeout(() => setLocationSuccess(''), 5000);
+            setIsLocating(false);
           } else {
-            setLocationError('Could not resolve street address from coordinates.');
+            // Fallback to IP if Nominatim didn't return address object
+            const ok = await fetchIpLocation();
+            setIsLocating(false);
+            if (!ok) setLocationError('Could not resolve street address. Please enter manually.');
           }
         } catch (error) {
-          console.error(error);
-          setLocationError('Unable to connect to location services.');
-        } finally {
+          console.warn('GPS reverse lookup failed, falling back to IP...', error);
+          const ok = await fetchIpLocation();
           setIsLocating(false);
+          if (!ok) setLocationError('Unable to connect to location services.');
         }
       },
-      (error) => {
+      async (error) => {
+        console.warn('Browser GPS unavailable, falling back to IP geolocation...', error);
+        const ok = await fetchIpLocation();
         setIsLocating(false);
-        let msg = 'Could not access location.';
-        if (error.code === 1) msg = 'Location permission denied in browser.';
-        else if (error.code === 2) msg = 'Location unavailable. Try typing manually.';
-        else if (error.code === 3) msg = 'Location request timed out.';
-        setLocationError(msg);
+        if (!ok) {
+          let msg = 'Could not access location.';
+          if (error.code === 1) msg = 'Location permission denied. Please enter your 6-digit pincode below.';
+          else if (error.code === 2) msg = 'Location unavailable. Please enter your 6-digit pincode below.';
+          else if (error.code === 3) msg = 'Location request timed out. Please enter your 6-digit pincode below.';
+          setLocationError(msg);
+        }
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
     );
   };
 
@@ -160,10 +218,11 @@ const AddressForm = ({ value = '', onChange, compact = false }) => {
             type="button"
             onClick={handleGetLocation}
             disabled={isLocating}
-            className="flex items-center gap-1 text-[10px] font-headline font-bold uppercase tracking-widest text-primary hover:text-gray-600 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 text-[10px] font-headline font-bold uppercase tracking-wider text-primary hover:opacity-80 transition-opacity disabled:opacity-50"
+            title="Automatically detect your location"
           >
-            <Navigation size={11} className={isLocating ? "animate-spin" : "text-primary"} />
-            {isLocating ? 'Detecting...' : 'Detect GPS'}
+            <Navigation size={12} className={isLocating ? "animate-spin text-primary" : "text-emerald-600"} />
+            {isLocating ? 'Locating...' : 'Use Current Location'}
           </button>
         </div>
       </div>
@@ -225,10 +284,31 @@ const AddressForm = ({ value = '', onChange, compact = false }) => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label className="block text-[9px] font-headline font-bold uppercase tracking-widest text-gray-500 mb-1">
-                City / Town <span className="text-red-500">*</span>
+                Pincode <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={pincode}
+                  onChange={(e) => handlePincodeChange(e.target.value)}
+                  placeholder="e.g. 400050"
+                  className="w-full border border-border/80 px-3 py-2 text-xs focus:outline-none focus:border-primary rounded-sm transition-colors font-mono"
+                />
+                {isPinChecking && (
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-emerald-600 font-headline uppercase font-bold animate-pulse">
+                    Verifying...
+                  </span>
+                )}
+              </div>
+            </div>
+            <div>
+              <label className="block text-[9px] font-headline font-bold uppercase tracking-widest text-gray-500 mb-1">
+                City / District <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -241,19 +321,21 @@ const AddressForm = ({ value = '', onChange, compact = false }) => {
             </div>
             <div>
               <label className="block text-[9px] font-headline font-bold uppercase tracking-widest text-gray-500 mb-1">
-                Pincode <span className="text-red-500">*</span>
+                State <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 required
-                maxLength={10}
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value)}
-                placeholder="e.g. 400050"
-                className="w-full border border-border/80 px-3 py-2 text-xs focus:outline-none focus:border-primary rounded-sm transition-colors font-mono"
+                value={stateName}
+                onChange={(e) => setStateName(e.target.value)}
+                placeholder="e.g. Maharashtra"
+                className="w-full border border-border/80 px-3 py-2 text-xs focus:outline-none focus:border-primary rounded-sm transition-colors"
               />
             </div>
           </div>
+          <p className="text-[9px] text-gray-400 italic">
+            Enter 6-digit Pincode to auto-fill City and State
+          </p>
         </div>
       )}
     </div>
