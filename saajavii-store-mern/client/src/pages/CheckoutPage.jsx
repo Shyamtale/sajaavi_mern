@@ -119,7 +119,7 @@ const CheckoutPage = () => {
           key: orderData.key || 'rzp_test_TS4mrxA9M1Ds7f',
           amount: orderData.amount || Math.round(cartTotal * 100),
           currency: orderData.currency || 'INR',
-          name: "Saajvi Store",
+          name: "Saajaviii Store",
           description: "Fine Jewelry Order Payment",
           order_id: orderData.id,
           handler: async function (response) {

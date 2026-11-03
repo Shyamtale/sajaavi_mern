@@ -61,7 +61,7 @@ const RegisterPage = () => {
         <button onClick={() => navigate(-1)} className="absolute top-6 right-6 text-gray-400 hover:text-primary transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
-        <h1 className="font-headline font-extrabold text-3xl tracking-widest uppercase mb-2 text-center">Join Saajvi</h1>
+        <h1 className="font-headline font-extrabold text-3xl tracking-widest uppercase mb-2 text-center">Join Saajaviii</h1>
         <p className="text-center text-sm text-gray-400 mb-8">Create an account to track your elevated essentials.</p>
         
         <form onSubmit={handleRegister} className="space-y-6">

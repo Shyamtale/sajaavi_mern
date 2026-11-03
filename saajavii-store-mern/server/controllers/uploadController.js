@@ -25,7 +25,7 @@ export const uploadImage = async (req, res) => {
     const dataURI = `data:${file.mimetype || 'image/jpeg'};base64,${b64}`;
 
     const result = await cloudinary.uploader.upload(dataURI, {
-      folder: 'saajvi_products',
+      folder: 'saajaviii_products',
     });
 
     return res.json({ url: result.secure_url });

@@ -16,7 +16,7 @@ dotenv.config();
 export const sendEmail = async ({ to, subject, html, text }) => {
   try {
     const mailOptions = {
-      from: `"Saajvi Store" <${process.env.EMAIL_USER}>`,
+      from: `"Saajaviii Store" <${process.env.EMAIL_USER}>`,
       to,
       subject,
       text: text || '',

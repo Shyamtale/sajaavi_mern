@@ -64,7 +64,7 @@ const InstagramReel = () => {
             <span>S</span>
           </div>
           <div className="flex flex-col text-left">
-            <span className="font-headline text-[10px] font-bold tracking-wider leading-none">saajvi</span>
+            <span className="font-headline text-[10px] font-bold tracking-wider leading-none">saajaviii</span>
             <span className="text-[7px] opacity-80 mt-0.5 tracking-wide line-clamp-1">Adharsh Arjun · Violin</span>
           </div>
         </div>
@@ -326,7 +326,7 @@ const HomePage = () => {
               </div>
             </div>
 
-            <span className="font-headline tracking-widest text-[10px] text-gray-400 border border-gray-200 px-3 py-1 uppercase rounded-sm inline-block">The Saajvi Promise</span>
+            <span className="font-headline tracking-widest text-[10px] text-gray-400 border border-gray-200 px-3 py-1 uppercase rounded-sm inline-block">The Saajaviii Promise</span>
             <h2 className="font-headline font-extrabold text-4xl lg:text-5xl tracking-widest uppercase leading-[1.1] mt-6 text-primary">
               Crafted for<br />Everyday<br />Elegance.
             </h2>
@@ -357,7 +357,7 @@ const HomePage = () => {
           {/* Instagram Account Info & Reel */}
           <div className="w-full lg:w-1/3 flex flex-col items-center lg:items-start text-center lg:text-left">
             <span className="font-headline tracking-[0.2em] text-[10px] text-gray-500 uppercase mb-3 block">Join The Community</span>
-            <h2 className="font-headline text-3xl md:text-4xl font-extrabold tracking-widest uppercase text-primary mb-6">@saajvi</h2>
+            <h2 className="font-headline text-3xl md:text-4xl font-extrabold tracking-widest uppercase text-primary mb-6">@saajaviii</h2>
             <a href="https://instagram.com/saajaviii" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center font-headline font-bold tracking-[0.1em] text-xs uppercase py-3 px-8 border border-border text-primary hover:bg-gray-50 transition-colors mb-12 w-full md:w-auto">
               Follow Us
             </a>
@@ -428,7 +428,7 @@ const HomePage = () => {
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <a
-                href="https://wa.me/?text=Hi%20Saajvi%2C%20I%20have%20a%20question%20about%20your%20handcrafted%20jewelry%20collection!"
+                href="https://wa.me/?text=Hi%20Saajaviii%2C%20I%20have%20a%20question%20about%20your%20handcrafted%20jewelry%20collection!"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#20ba59] text-white font-headline font-bold uppercase tracking-widest text-xs px-8 py-4 rounded-sm transition-all shadow-lg shadow-emerald-950/40 hover:scale-[1.02] active:scale-[0.98]"
