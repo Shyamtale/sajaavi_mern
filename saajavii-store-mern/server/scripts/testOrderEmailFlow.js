@@ -19,6 +19,7 @@ const runTest = async () => {
   const testOrder = await Order.create({
     customerName: 'Shyam Talekar',
     customerEmail: testEmail,
+    customerPhone: '9876543210',
     shippingAddress: '42, Royal Palm Residency, Pune, Maharashtra 411001',
     products: [
       { quantity: 1 }

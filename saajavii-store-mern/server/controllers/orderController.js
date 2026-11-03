@@ -25,14 +25,17 @@ export const getMyOrders = async (req, res) => {
 
 export const createOrder = async (req, res) => {
   try {
-    const { customerName, customerEmail, shippingAddress, products, totalAmount } = req.body;
-    if (!customerName || !customerEmail || !shippingAddress || !products || !totalAmount) {
-      return res.status(400).json({ error: 'Missing required order details' });
+    const { customerName, customerEmail, customerPhone, phone, shippingAddress, products, totalAmount } = req.body;
+    const orderPhone = (customerPhone || phone || '').trim();
+
+    if (!customerName || !customerEmail || !orderPhone || !shippingAddress || !products || !totalAmount) {
+      return res.status(400).json({ error: 'Missing required order details, including contact phone number' });
     }
 
     const order = await Order.create({
       customerName,
       customerEmail,
+      customerPhone: orderPhone,
       shippingAddress,
       products,
       totalAmount,

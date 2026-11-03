@@ -14,7 +14,6 @@ const userSchema = new mongoose.Schema({
   isAdmin: { type: Boolean, default: false },
   address: { type: String, default: '' },
   phone: { type: String, default: '' },
-  savedAddresses: { type: Array, default: [] },
   resetPasswordToken: { type: String, default: null },
   resetPasswordExpires: { type: Date, default: null },
 }, { timestamps: true });

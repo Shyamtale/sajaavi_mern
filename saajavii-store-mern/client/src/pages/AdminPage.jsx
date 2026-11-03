@@ -549,7 +549,8 @@ const AdminPage = () => {
                 <thead>
                   <tr className="bg-gray-50 border-b border-border/60">
                     <th className="py-4 px-6 font-headline text-[10px] uppercase tracking-widest text-gray-400">Order ID</th>
-                    <th className="py-4 px-6 font-headline text-[10px] uppercase tracking-widest text-gray-400">Customer</th>
+                    <th className="py-4 px-6 font-headline text-[10px] uppercase tracking-widest text-gray-400">Customer & Contact</th>
+                    <th className="py-4 px-6 font-headline text-[10px] uppercase tracking-widest text-gray-400">Delivery Address</th>
                     <th className="py-4 px-6 font-headline text-[10px] uppercase tracking-widest text-gray-400">Total</th>
                     <th className="py-4 px-6 font-headline text-[10px] uppercase tracking-widest text-gray-400">Status</th>
                     <th className="py-4 px-6 font-headline text-[10px] uppercase tracking-widest text-gray-400 text-right">Action</th>
@@ -557,9 +558,9 @@ const AdminPage = () => {
                 </thead>
                 <tbody>
                   {ordersLoading ? (
-                    <tr><td colSpan="5" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">Loading Orders...</td></tr>
+                    <tr><td colSpan="6" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">Loading Orders...</td></tr>
                   ) : orders.length === 0 ? (
-                    <tr><td colSpan="5" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">No orders yet.</td></tr>
+                    <tr><td colSpan="6" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">No orders yet.</td></tr>
                   ) : (
                     orders.map(order => (
                       <tr key={order._id} className="border-b border-border/40 hover:bg-gray-50/50 transition-colors">
@@ -567,6 +568,31 @@ const AdminPage = () => {
                         <td className="py-4 px-6">
                           <div className="text-sm font-bold font-headline">{order.customerName}</div>
                           <div className="text-xs text-gray-500">{order.customerEmail}</div>
+                          {order.customerPhone ? (
+                            <div className="flex items-center gap-2 mt-1">
+                              <a 
+                                href={`tel:+91${order.customerPhone.replace(/\D/g, '')}`} 
+                                className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-0.5 rounded"
+                                title="Click to Call"
+                              >
+                                📞 +91 {order.customerPhone.replace(/\D/g, '')}
+                              </a>
+                              <a
+                                href={`https://wa.me/91${order.customerPhone.replace(/\D/g, '')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-green-700 hover:text-green-800 bg-green-50 px-2 py-0.5 rounded"
+                                title="Chat on WhatsApp"
+                              >
+                                💬 WhatsApp
+                              </a>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-gray-400 italic">No phone provided</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-6 text-xs text-gray-600 max-w-xs break-words">
+                          {order.shippingAddress || <span className="text-gray-400 italic">No address recorded</span>}
                         </td>
                         <td className="py-4 px-6 text-sm font-bold text-primary">₹{order.totalAmount.toLocaleString('en-IN')}</td>
                         <td className="py-4 px-6">
@@ -619,7 +645,15 @@ const AdminPage = () => {
                       <tr key={customer._id} className="border-b border-border/40 hover:bg-gray-50/50 transition-colors">
                         <td className="py-4 px-6 text-sm font-bold font-headline">{customer.name}</td>
                         <td className="py-4 px-6 text-xs text-gray-500">{customer.email}</td>
-                        <td className="py-4 px-6 text-xs text-gray-500">{customer.phone || 'N/A'}</td>
+                        <td className="py-4 px-6 text-xs text-gray-700 font-mono">
+                          {customer.phone ? (
+                            <a href={`tel:+91${customer.phone.replace(/\D/g, '')}`} className="text-blue-600 hover:underline font-semibold">
+                              +91 {customer.phone.replace(/\D/g, '')}
+                            </a>
+                          ) : (
+                            <span className="text-gray-400 italic">N/A</span>
+                          )}
+                        </td>
                         <td className="py-4 px-6 text-xs text-gray-400">{new Date(customer.createdAt).toLocaleDateString()}</td>
                       </tr>
                     ))

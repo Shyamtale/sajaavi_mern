@@ -22,6 +22,9 @@ const AccountPage = () => {
   const [nameInput, setNameInput] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [submitMsg, setSubmitMsg] = useState('');
+  
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -71,8 +74,16 @@ const AccountPage = () => {
     e.preventDefault();
     setIsUpdating(true);
     setSubmitMsg('');
+
+    const cleanedPhone = phoneInput.replace(/\D/g, '').slice(0, 10);
+    if (cleanedPhone && !/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      setSubmitMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).');
+      setIsUpdating(false);
+      return;
+    }
+
     try {
-      await updateProfile(nameInput, addressInput, phoneInput);
+      await updateProfile(nameInput, addressInput, cleanedPhone);
       setSubmitMsg('Profile updated successfully.');
       setTimeout(() => setSubmitMsg(''), 3000);
     } catch (err) {
@@ -80,6 +91,41 @@ const AccountPage = () => {
     } finally {
       setIsUpdating(false);
     }
+  };
+
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by your browser.');
+      return;
+    }
+
+    setIsLocating(true);
+    setLocationError('');
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          const data = await response.json();
+          
+          if (data && data.display_name) {
+            setAddressInput(data.display_name);
+          } else {
+            setLocationError('Could not resolve address from coordinates.');
+          }
+        } catch (error) {
+          setLocationError('Error contacting location service.');
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (error) => {
+        setIsLocating(false);
+        setLocationError('Please allow location permissions in your browser.');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
   };
 
   const wishlistProducts = products.filter(p => wishlist.includes(p.id || p._id));
@@ -185,8 +231,8 @@ const AccountPage = () => {
           )}
 
           {activeTab === 'addresses' && (
-            <div className="space-y-6 max-w-2xl">
-              <h2 className="font-headline font-bold text-lg uppercase tracking-widest mb-6">Saved Addresses</h2>
+            <div className="space-y-6 max-w-md">
+              <h2 className="font-headline font-bold text-lg uppercase tracking-widest mb-6">Saved Address</h2>
               <form onSubmit={handleProfileUpdate} className="space-y-6">
                 {submitMsg && (
                   <div className="p-4 bg-green-50 text-green-700 font-headline uppercase tracking-widest text-[10px] flex items-center gap-3">
@@ -200,14 +246,22 @@ const AccountPage = () => {
                 />
 
                 <div>
-                  <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Phone Number</label>
-                  <input 
-                    type="text" 
-                    value={phoneInput} 
-                    onChange={e => setPhoneInput(e.target.value)} 
-                    className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-sm" 
-                    placeholder="+91 9876543210"
-                  />
+                  <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                    Delivery Contact Mobile
+                  </label>
+                  <div className="flex">
+                    <span className="inline-flex items-center px-3 border border-r-0 border-border/60 bg-gray-50 text-gray-600 text-xs font-semibold rounded-l-sm select-none">
+                      🇮🇳 +91
+                    </span>
+                    <input 
+                      type="tel" 
+                      maxLength={10}
+                      value={phoneInput.replace(/\D/g, '').slice(0, 10)} 
+                      onChange={e => setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10))} 
+                      className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-r-sm font-mono tracking-wider" 
+                      placeholder="9876543210"
+                    />
+                  </div>
                 </div>
                 <button type="submit" disabled={isUpdating} className="w-full bg-primary text-white font-headline font-bold uppercase tracking-widest text-xs py-4 hover:bg-primary/90 transition-colors rounded-sm active:scale-[0.98]">
                   {isUpdating ? 'Saving...' : 'Save Default Address'}
@@ -237,6 +291,24 @@ const AccountPage = () => {
                 <div>
                   <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Email Address</label>
                   <input type="email" defaultValue={user.email} disabled className="w-full border border-gray-100 bg-gray-50 py-3 px-4 text-gray-500 text-sm rounded-sm cursor-not-allowed opacity-70" />
+                </div>
+                <div>
+                  <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                    Mobile Number
+                  </label>
+                  <div className="flex">
+                    <span className="inline-flex items-center px-3 border border-r-0 border-border/60 bg-gray-50 text-gray-600 text-xs font-semibold rounded-l-sm select-none">
+                      🇮🇳 +91
+                    </span>
+                    <input 
+                      type="tel" 
+                      maxLength={10}
+                      value={phoneInput.replace(/\D/g, '').slice(0, 10)} 
+                      onChange={e => setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10))} 
+                      className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-r-sm font-mono tracking-wider" 
+                      placeholder="9876543210"
+                    />
+                  </div>
                 </div>
                 <button 
                   type="submit" 

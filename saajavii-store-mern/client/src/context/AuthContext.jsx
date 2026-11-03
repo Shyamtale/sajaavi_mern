@@ -40,11 +40,11 @@ export const AuthProvider = ({ children }) => {
     return data.user;
   };
 
-  const register = async (name, email, password) => {
+  const register = async (name, email, password, phone = '') => {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, phone }),
       credentials: 'include'
     });
     const data = await res.json();
@@ -80,19 +80,13 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const updateProfile = async (nameOrObj, address, phone, savedAddresses) => {
-    let payload = {};
-    if (typeof nameOrObj === 'object' && nameOrObj !== null) {
-      payload = nameOrObj;
-    } else {
-      payload = { name: nameOrObj, address, phone, savedAddresses };
-    }
+  const updateProfile = async (name, address, phone) => {
     const res = await fetch('/api/auth/profile', {
       method: 'PUT',
       headers: { 
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ name, address, phone }),
       credentials: 'include'
     });
     const data = await res.json();

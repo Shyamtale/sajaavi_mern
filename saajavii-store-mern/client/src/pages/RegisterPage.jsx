@@ -7,6 +7,7 @@ import { useGoogleLogin } from '@react-oauth/google';
 const RegisterPage = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -36,10 +37,17 @@ const RegisterPage = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+
+    const cleanedPhone = phone.trim().replace(/\D/g, '');
+    if (cleanedPhone && !/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210)');
+      return;
+    }
+
     setIsLoading(true);
     try {
       if (name && email && password) {
-        await register(name, email, password);
+        await register(name, email, password, cleanedPhone);
         navigate('/account');
       }
     } catch (err) {
@@ -91,6 +99,25 @@ const RegisterPage = () => {
               className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-sm"
               placeholder="you@example.com"
             />
+          </div>
+          <div>
+            <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+              Mobile Number (Optional)
+            </label>
+            <div className="flex">
+              <span className="inline-flex items-center px-3 border border-r-0 border-border/60 bg-gray-50 text-gray-500 text-xs font-semibold rounded-l-sm">
+                +91
+              </span>
+              <input 
+                type="tel" 
+                maxLength={10}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                className="w-full border border-border/60 py-3 px-4 focus:outline-none focus:border-primary text-sm rounded-r-sm"
+                placeholder="9876543210"
+              />
+            </div>
+            <p className="text-[10px] text-gray-400 mt-1">For order status updates & fast courier coordination</p>
           </div>
           <div>
             <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Password</label>

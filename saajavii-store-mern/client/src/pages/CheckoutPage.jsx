@@ -58,6 +58,17 @@ const CheckoutPage = () => {
       setErrorMsg('Please enter your email address.');
       return;
     }
+
+    const cleanedPhone = phone.replace(/\D/g, '').slice(0, 10);
+    if (!cleanedPhone) {
+      setErrorMsg('Please enter your 10-digit mobile number for delivery updates.');
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9).');
+      return;
+    }
+
     if (!shippingAddress.trim()) {
       setErrorMsg('Please provide a complete shipping address.');
       return;
@@ -85,6 +96,7 @@ const CheckoutPage = () => {
           body: JSON.stringify({
             customerName: customerName.trim(),
             customerEmail: customerEmail.trim(),
+            customerPhone: cleanedPhone,
             shippingAddress: shippingAddress.trim(),
             products: state.items.map(item => ({
               productId: item._id || item.id,
@@ -100,7 +112,7 @@ const CheckoutPage = () => {
 
         if (user && saveToProfile) {
           try {
-            await updateProfile(customerName, shippingAddress, phone);
+            await updateProfile(customerName.trim(), shippingAddress.trim(), cleanedPhone);
           } catch (err) {
             console.error('Non-critical profile save error:', err);
           }
@@ -148,9 +160,9 @@ const CheckoutPage = () => {
             }
           },
           prefill: {
-            name: customerName,
-            email: customerEmail,
-            contact: phone
+            name: customerName.trim(),
+            email: customerEmail.trim(),
+            contact: cleanedPhone
           },
           theme: {
             color: "#1c1b1b"
@@ -192,9 +204,17 @@ const CheckoutPage = () => {
             <h1 className="font-headline font-extrabold text-2xl uppercase tracking-widest text-primary mb-2">Order Confirmed!</h1>
             <p className="text-gray-500 text-sm">Thank you for your purchase, {customerName}. Your order is being processed.</p>
           </div>
-          <div className="p-4 bg-gray-50 text-left text-xs font-mono rounded-sm border border-gray-100">
-            <p className="text-gray-400 uppercase tracking-widest mb-1">Delivering to:</p>
-            <p className="text-gray-800">{shippingAddress}</p>
+          <div className="p-4 bg-gray-50 text-left text-xs font-mono rounded-sm border border-gray-100 space-y-2">
+            <div>
+              <p className="text-gray-400 uppercase tracking-widest mb-0.5">Delivering to:</p>
+              <p className="text-gray-800">{shippingAddress}</p>
+            </div>
+            {phone && (
+              <div>
+                <p className="text-gray-400 uppercase tracking-widest mb-0.5">Contact Mobile:</p>
+                <p className="text-gray-800 font-bold">+91 {phone.replace(/\D/g, '').slice(0, 10)}</p>
+              </div>
+            )}
           </div>
           <p className="text-xs text-gray-400 font-headline uppercase tracking-widest animate-pulse">Redirecting to your orders...</p>
         </div>
@@ -261,16 +281,35 @@ const CheckoutPage = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-headline font-bold uppercase tracking-widest text-gray-500 mb-1">
-                    Phone Number (For Delivery Updates)
-                  </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 9876543210"
-                    className="w-full border border-border/80 px-4 py-3 text-sm focus:outline-none focus:border-primary rounded-sm"
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[10px] font-headline font-bold uppercase tracking-widest text-gray-500">
+                      Mobile Number <span className="text-red-500">*</span>
+                    </label>
+                    <span className="text-[10px] text-gray-400 font-mono">
+                      {phone.replace(/\D/g, '').slice(0, 10).length}/10 digits
+                    </span>
+                  </div>
+                  <div className="flex">
+                    <span className="inline-flex items-center px-3.5 border border-r-0 border-border/80 bg-gray-50 text-gray-700 text-xs font-semibold rounded-l-sm select-none">
+                      🇮🇳 +91
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      maxLength={10}
+                      value={phone.replace(/\D/g, '').slice(0, 10)}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                        setPhone(val);
+                        if (errorMsg) setErrorMsg('');
+                      }}
+                      placeholder="9876543210"
+                      className="w-full border border-border/80 px-4 py-3 text-sm focus:outline-none focus:border-primary rounded-r-sm font-mono tracking-wider"
+                    />
+                  </div>
+                  <p className="text-[10px] text-gray-400 mt-1">
+                    Required for courier dispatch, delivery SMS & live shipment tracking
+                  </p>
                 </div>
 
                 {/* Delivery Address Form */}

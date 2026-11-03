@@ -26,7 +26,7 @@ const setAuthCookie = (res, token) => {
 
 export const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, phone } = req.body;
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Please provide all required fields' });
     }
@@ -45,6 +45,7 @@ export const register = async (req, res) => {
       name,
       email: emailStr,
       password: hashedPassword,
+      phone: phone ? phone.trim() : '',
       isAdmin,
     });
 
@@ -67,7 +68,6 @@ export const register = async (req, res) => {
         isAdmin: user.isAdmin,
         address: user.address,
         phone: user.phone,
-        savedAddresses: user.savedAddresses || [],
       },
       token,
     });
@@ -117,7 +117,6 @@ export const login = async (req, res) => {
         isAdmin: user.isAdmin,
         address: user.address,
         phone: user.phone,
-        savedAddresses: user.savedAddresses || [],
       },
       token,
     });
@@ -178,7 +177,6 @@ export const googleLogin = async (req, res) => {
         isAdmin: user.isAdmin,
         address: user.address,
         phone: user.phone,
-        savedAddresses: user.savedAddresses || [],
       },
       token: jwtToken,
     });
@@ -199,14 +197,13 @@ export const getMe = (req, res) => {
 
 export const updateProfile = async (req, res) => {
   try {
-    const { name, phone, address, savedAddresses } = req.body;
+    const { name, phone, address } = req.body;
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ error: 'User not found' });
 
     if (name) user.name = name;
     if (phone !== undefined) user.phone = phone;
     if (address !== undefined) user.address = address;
-    if (savedAddresses !== undefined) user.savedAddresses = savedAddresses;
 
     await user.save();
     return res.json({ user });

@@ -166,6 +166,7 @@ export const orderConfirmationTemplate = (order) => {
           <div style="background-color: #f9f9f9; padding: 16px; border-radius: 8px; font-size: 13px; margin-top: 15px;">
             <strong>Shipping Address:</strong><br/>
             ${order.shippingAddress}
+            ${order.customerPhone ? `<br/><br/><strong>Contact Mobile:</strong> +91 ${order.customerPhone}` : ''}
           </div>
         </div>
         <div style="${footerStyle}">
