@@ -75,3 +75,4 @@ export const getCroppedImg = (imageSrc, pixelCrop, rotation = 0) => {
     image.onerror = (error) => reject(error);
   });
 };
+

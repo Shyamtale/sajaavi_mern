@@ -228,7 +228,7 @@ const HeroSection = () => {
 const HomePage = () => {
   const { products, loading } = useProducts();
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center font-headline uppercase tracking-widest text-[10px] text-primary">Loading Backend State...</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center font-headline uppercase tracking-widest text-xs text-gray-400">Loading Jewelry Collection...</div>;
 
   const featuredProducts = products.filter(p => p.isNewProduct).slice(0, 4);
 

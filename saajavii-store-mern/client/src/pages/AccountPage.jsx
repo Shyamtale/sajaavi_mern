@@ -76,10 +76,10 @@ const AccountPage = () => {
     setSubmitMsg('');
     try {
       await updateProfile(nameInput, addressInput, phoneInput);
-      setSubmitMsg('Profile securely synchronized.');
+      setSubmitMsg('Profile updated successfully.');
       setTimeout(() => setSubmitMsg(''), 3000);
     } catch (err) {
-      setSubmitMsg('Error saving profile records.');
+      setSubmitMsg('Unable to save changes. Please try again.');
     } finally {
       setIsUpdating(false);
     }
@@ -281,7 +281,7 @@ const AccountPage = () => {
                   disabled={isUpdating}
                   className="w-full sm:w-auto bg-primary text-white font-headline font-bold uppercase tracking-widest text-xs py-4 px-8 hover:bg-primary/90 transition-colors rounded-sm active:scale-[0.98]"
                 >
-                  {isUpdating ? 'Synchronizing...' : 'Save Profile Changes'}
+                  {isUpdating ? 'Saving...' : 'Save Profile Changes'}
                 </button>
               </form>
             </div>

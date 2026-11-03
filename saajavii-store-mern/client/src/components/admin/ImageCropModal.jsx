@@ -177,3 +177,4 @@ const ImageCropModal = ({ imageSrc, isOpen, onClose, onCropped }) => {
 };
 
 export default ImageCropModal;
+

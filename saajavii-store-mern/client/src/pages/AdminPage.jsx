@@ -231,8 +231,8 @@ const AdminPage = () => {
         <div className="p-6 border-b border-border">
           <h2 className="font-headline font-extrabold text-sm tracking-widest uppercase">Admin Panel</h2>
           <div className="flex items-center gap-2 mt-2">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-            <span className="text-[10px] text-gray-500 font-headline uppercase tracking-widest">MongoDB Linked</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="text-[10px] text-emerald-600 font-headline uppercase tracking-widest font-bold">Store Live</span>
           </div>
         </div>
         <nav className="p-4 space-y-1">
@@ -276,8 +276,8 @@ const AdminPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[
                 { label: 'Total Sales', value: `₹${orders.reduce((a, b) => a + (b.totalAmount || 0), 0).toLocaleString('en-IN')}`, icon: IndianRupee, trend: 'Calculated Live' },
-                { label: 'Live Products', value: loading ? '...' : products.length, icon: Package, trend: 'MongoDB' },
-                { label: 'Orders', value: ordersLoading ? '...' : orders.length, icon: Activity, trend: 'MongoDB' },
+                { label: 'Live Products', value: loading ? '...' : products.length, icon: Package, trend: 'In Catalog' },
+                { label: 'Orders', value: ordersLoading ? '...' : orders.length, icon: Activity, trend: 'Total Received' },
                 { label: 'Stock Alerts', value: products.filter(p => p.stockCount <= 3).length + ' items', icon: Package, trend: 'Low Inventory', alert: products.filter(p => p.stockCount <= 3).length > 0 },
               ].map((stat, idx) => (
                 <div key={idx} className={`bg-white p-6 rounded-sm border gap-4 flex flex-col justify-between ${stat.alert ? 'border-error/50' : 'border-border'} shadow-sm`}>
@@ -295,7 +295,7 @@ const AdminPage = () => {
               ))}
             </div>
             <div className="w-full mt-8">
-              <Button size="sm" variant="outline" onClick={() => setActiveTab('Orders')} className="w-full md:w-auto">View Full Order Registry</Button>
+              <Button size="sm" variant="outline" onClick={() => setActiveTab('Orders')} className="w-full md:w-auto">View All Orders</Button>
             </div>
           </div>
         )}
@@ -335,7 +335,7 @@ const AdminPage = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Materials (Comma Scp)</label>
+                      <label className="block font-headline text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Sizes / Materials (Comma Separated)</label>
                       <input required type="text" value={formData.sizes} onChange={e => setFormData({ ...formData, sizes: e.target.value })} className="w-full border border-gray-200 p-3 text-sm focus:border-primary outline-none" placeholder="Gold Plated, Silver" />
                     </div>
                     <div className="md:col-span-2 bg-gray-50 dark:bg-white/5 border border-border/60 p-4 rounded-sm">
@@ -475,7 +475,7 @@ const AdminPage = () => {
                     </div>
                   </div>
                   <Button type="submit" className="w-full py-4 mt-6" disabled={submitStatus.status === 'loading'}>
-                    {submitStatus.status === 'loading' ? 'Saving...' : editId ? 'Save Edits' : 'Publish to Live Store'}
+                    {submitStatus.status === 'loading' ? 'Saving...' : editId ? 'Save Changes' : 'Add Product to Store'}
                   </Button>
                 </form>
               </div>
@@ -557,7 +557,7 @@ const AdminPage = () => {
                 </thead>
                 <tbody>
                   {ordersLoading ? (
-                    <tr><td colSpan="5" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">Synchronizing Orders...</td></tr>
+                    <tr><td colSpan="5" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">Loading Orders...</td></tr>
                   ) : orders.length === 0 ? (
                     <tr><td colSpan="5" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline italic">No orders yet.</td></tr>
                   ) : (
@@ -611,7 +611,7 @@ const AdminPage = () => {
                 </thead>
                 <tbody>
                   {customersLoading ? (
-                    <tr><td colSpan="4" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline">Scanning Customers...</td></tr>
+                    <tr><td colSpan="4" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline">Loading Customers...</td></tr>
                   ) : customers.length === 0 ? (
                     <tr><td colSpan="4" className="py-12 text-center text-sm text-gray-400 uppercase tracking-widest font-headline">No customers registered yet.</td></tr>
                   ) : (
@@ -633,7 +633,7 @@ const AdminPage = () => {
         {activeTab === 'Settings' && (
           <div className="flex flex-col items-center justify-center h-64 border-2 border-dashed border-border rounded-sm text-gray-400">
             <Settings size={48} className="mb-4 opacity-50" />
-            <p className="font-headline tracking-widest uppercase text-sm">System Settings Module Active</p>
+            <p className="font-headline tracking-widest uppercase text-sm">Store Settings & Preferences</p>
           </div>
         )}
       </main>

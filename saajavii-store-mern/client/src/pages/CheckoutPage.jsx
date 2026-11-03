@@ -196,7 +196,7 @@ const CheckoutPage = () => {
             <p className="text-gray-400 uppercase tracking-widest mb-1">Delivering to:</p>
             <p className="text-gray-800">{shippingAddress}</p>
           </div>
-          <p className="text-xs text-gray-400 font-headline uppercase tracking-widest animate-pulse">Redirecting to dashboard...</p>
+          <p className="text-xs text-gray-400 font-headline uppercase tracking-widest animate-pulse">Redirecting to your orders...</p>
         </div>
       </div>
     );

@@ -55,7 +55,7 @@ const ShopPage = () => {
     return result;
   }, [filter, sortBy, selectedMaterials, products]);
 
-  if (loading) return <div className="min-h-screen pt-24 pb-24 flex items-center justify-center font-headline uppercase tracking-widest text-sm text-gray-500">Syncing with Backend Inventory...</div>;
+  if (loading) return <div className="min-h-screen pt-24 pb-24 flex items-center justify-center font-headline uppercase tracking-widest text-xs text-gray-400">Loading Jewelry Collection...</div>;
 
   return (
     <div className="min-h-screen pt-24 pb-24 container mx-auto px-6 lg:px-12 relative">

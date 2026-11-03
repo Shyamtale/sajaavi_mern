@@ -11,7 +11,7 @@ export const ProductProvider = ({ children }) => {
     try {
       setLoading(true);
       const res = await fetch('/api/products');
-      if (!res.ok) throw new Error('Failed to fetch products from backend');
+      if (!res.ok) throw new Error('Unable to load products. Please refresh.');
       const data = await res.json();
       const formattedData = data.map(p => ({ ...p, id: p._id ? p._id.toString() : p.id }));
       setProducts(formattedData);
