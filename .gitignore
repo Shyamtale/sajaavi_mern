@@ -8,10 +8,10 @@ pnpm-debug.log*
 lerna-debug.log*
 
 .env
-backend/.env
-node_modules
-dist
-dist-ssr
+.env.*
+node_modules/
+dist/
+dist-ssr/
 *.local
 
 # Editor directories and files
@@ -23,6 +23,14 @@ dist-ssr
 *.ntvs*
 *.njsproj
 *.sln
-# Next.js build output
-.next/
 
+# Subfolder ignores
+saajavii-store-mern/client/.env
+saajavii-store-mern/client/.env.*
+saajavii-store-mern/client/dist/
+saajavii-store-mern/client/node_modules/
+saajavii-store-mern/server/.env
+saajavii-store-mern/server/.env.*
+saajavii-store-mern/server/node_modules/
+saajavii-store-mern/server/uploads/*
+!saajavii-store-mern/server/uploads/.gitkeep
